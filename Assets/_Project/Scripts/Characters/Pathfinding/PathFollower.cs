@@ -15,6 +15,7 @@ namespace Game.Characters.Pathfinding
         [SerializeField] private bool _smooth = true;            // 勾選：拉直後再用 Catmull-Rom 平滑 (smooth path)
         [SerializeField] private float _smoothSpacing = 0.25f;   // 曲線上每隔幾公尺取一個點
         [SerializeField] private Animator _animator;             // 空白時自動找子物件
+        [SerializeField] private bool _logPath = true;           // 每次找路印出點數；多隻 AI 頻繁找路時可以關掉
 
         [Header("Movement")]
         [SerializeField] private float _walkSpeed = 2f;          // m/s
@@ -47,7 +48,8 @@ namespace Game.Characters.Pathfinding
             // 找不到路：保留原本的路線，繼續走
             if (newPath.Count == 0)
             {
-                Debug.Log("[PathFollower] 找不到路，忽略這次點擊");
+                if (_logPath)
+                    Debug.Log("[PathFollower] 找不到路，忽略這次點擊");
                 return;
             }
 
@@ -63,13 +65,15 @@ namespace Game.Characters.Pathfinding
             {
                 int before = newPath.Count;
                 newPath = AStarPathfinder.StraightenPath(_grid, newPath);
-                Debug.Log($"[PathFollower] 拉直路徑：{before} 個點 → {newPath.Count} 個點");
+                if (_logPath)
+                    Debug.Log($"[PathFollower] 拉直路徑：{before} 個點 → {newPath.Count} 個點");
             }
             if (_smooth)
             {
                 int before = newPath.Count;
                 newPath = AStarPathfinder.SmoothPath(_grid, newPath, _smoothSpacing);
-                Debug.Log($"[PathFollower] 平滑路徑：{before} 個點 → {newPath.Count} 個點");
+                if (_logPath)
+                    Debug.Log($"[PathFollower] 平滑路徑：{before} 個點 → {newPath.Count} 個點");
             }
 
             _path = newPath;
@@ -77,6 +81,26 @@ namespace Game.Characters.Pathfinding
             
             if (_markers != null)
                 _markers.Show(_path);
+        }
+
+        // 讓用程式生出來的角色 (例如 4.B.2 的 AI prefab) 也能指定網格
+        public AStarGrid Grid
+        {
+            get => _grid;
+            set => _grid = value;
+        }
+
+        // 有路徑還沒走完
+        public bool HasPath => _index < _path.Count;
+
+        // 立刻停下：清掉路徑和小球，速度歸零 (動畫由 Animator 的 damping 平滑回 Idle)
+        public void Stop()
+        {
+            _path.Clear();
+            _index = 0;
+            _speed = 0f;
+            if (_markers != null)
+                _markers.Clear();
         }
 
         private void Update()

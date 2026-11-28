@@ -109,6 +109,51 @@ namespace Game.Characters.Pathfinding
             return result;
         }
 
+        // 離 worldPosition 最近的可走格子：由內往外一圈一圈找，找不到回傳 null
+        // 用途：玩家貼著牆站時，所在格子會被膨脹成不能走，AI 改追這格旁邊的可走格子
+        public GridNode NearestWalkable(Vector3 worldPosition, int maxRing = 4)
+        {
+            GridNode center = NodeFromWorld(worldPosition);
+            if (center.Walkable)
+                return center;
+
+            GridNode best = null;
+            float bestDistance = float.MaxValue;
+            for (int ring = 1; ring <= maxRing; ring++)
+            {
+                for (int dx = -ring; dx <= ring; dx++)
+                {
+                    for (int dz = -ring; dz <= ring; dz++)
+                    {
+                        // 只看這一圈的外框，內圈上一輪已經看過
+                        if (Mathf.Abs(dx) != ring && Mathf.Abs(dz) != ring)
+                            continue;
+
+                        int x = center.X + dx;
+                        int z = center.Z + dz;
+                        if (x < 0 || x >= _countX || z < 0 || z >= _countZ)
+                            continue;
+
+                        GridNode node = _nodes[x, z];
+                        if (!node.Walkable)
+                            continue;
+
+                        float distance = (node.WorldPosition - worldPosition).sqrMagnitude;
+                        if (distance < bestDistance)
+                        {
+                            bestDistance = distance;
+                            best = node;
+                        }
+                    }
+                }
+
+                if (best != null)
+                    return best;   // 這一圈找到了就不用再往外
+            }
+
+            return null;
+        }
+
         // 兩點之間的直線有沒有穿過不能走的格子 (Connect nodes if no obstacles between them)
         // 沿著直線每隔 1/4 格取一個點，檢查它所在的格子
         public bool IsLineWalkable(Vector3 from, Vector3 to)
