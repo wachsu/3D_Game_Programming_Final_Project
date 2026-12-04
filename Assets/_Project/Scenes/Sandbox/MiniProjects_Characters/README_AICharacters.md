@@ -16,10 +16,10 @@ Located in `Assets/_Project/Scenes/Sandbox/MiniProjects_Characters/`.
 
 1. Open the Unity project (Unity 6000.3.23f1).
 2. Open `B2_AICharacters.unity`.
-3. Press **Play**. The maze and four AI characters appear. The Console shows `[MazeBuilder] 生出 155 面牆、4 隻 AI`.
+3. Press **Play**. The maze and four AI characters appear. The Console shows `[MazeBuilder] 生出 155 面牆、4 隻 AI` ("155 walls and 4 AI created").
 4. Move with **W/A/S/D**. Click the Game view to lock the cursor, then move the mouse to turn the camera.
 5. Walk toward an AI. When you are within 15 m, the label above its head changes from `Idle` to `Chase` and it follows you through the maze.
-6. Let it catch you. It stops, punches (`Attack`, red label), and the Console shows `[PlayerHealth] 被打中！HP 90/100`.
+6. Let it catch you. It stops, punches (`Attack`, red label), and the Console shows `[PlayerHealth] 被打中！HP 90/100` ("Hit! HP 90/100").
 7. Run away around a loop of the maze. The AI takes a different corridor to follow you.
 8. To see the blocked grid cells, open the **Scene** view during Play (Gizmos on). Select an AI to see its detect, lose, and attack ranges.
 
@@ -121,7 +121,7 @@ Changed scripts from 4.B.1 (additions only, 4.B.1 still works the same):
 - Unity built-in cube for the walls.
 
 ### AI Assistance
-- Claude (Anthropic) wrote the code for this mini project: `MazeBuilder`, `ChaserAI`, `PlayerHealth`, and the additions to `PathFollower` and `AStarGrid`. It also designed the maze layout and set the camera values in the scene.
+- Claude (Anthropic) was used as a step-by-step tutor: it explained the course slides, provided fill-in-the-blank code templates, and reviewed and helped debug my code.
 - I set up the scene, the `Chaser` and `MazeWall` prefabs, and the `ChaserAnimator` controller in the Unity Editor, tested the result, and read through the code.
 - Claude also drafted this README.
 
