@@ -1,5 +1,5 @@
 using System.Collections;
-using System.IO;
+using Game.Core;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
@@ -51,8 +51,6 @@ namespace Game.UI
         private Coroutine _toastRoutine;
         private bool _loading;
 
-        private static string SavePath => Path.Combine(Application.persistentDataPath, "save.json");
-
         private void Awake()
         {
             GameSettings.Apply();
@@ -62,7 +60,7 @@ namespace Game.UI
 
         private void Start()
         {
-            _continueButton.interactable = File.Exists(SavePath);
+            _continueButton.interactable = SaveSystem.HasSave;
             _current = _main;
             SetVisible(_main, true, true);
             Focus(_main);
@@ -104,11 +102,12 @@ namespace Game.UI
         public void OnContinueClicked()
         {
             Click();
-            if (!File.Exists(SavePath))
+            if (!SaveSystem.TryRead(out _))
             {
                 ShowToast("No save file found.");
                 return;
             }
+            GameManager.ContinueRequested = true;
             LoadGame();
         }
 
@@ -138,6 +137,7 @@ namespace Game.UI
                 return;
             }
             Click();
+            GameManager.ContinueRequested = false;   // New game
             LoadGame();
         }
 
