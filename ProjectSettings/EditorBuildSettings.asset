@@ -5,15 +5,27 @@ EditorBuildSettings:
   m_ObjectHideFlags: 0
   serializedVersion: 2
   m_Scenes:
-  - enabled: 1
+  - enabled: 0
     path: Assets/_Project/Scenes/Sandbox/MiniProjects_E/E_MainMenu_Demo.unity
     guid: b429fef71b908dc42b5e6f8990e3f451
-  - enabled: 1
+  - enabled: 0
     path: Assets/Scenes/SampleScene.unity
     guid: 99c9720ab356a0642a771bea13969a05
   - enabled: 0
     path: Assets/_Project/Scenes/Sandbox/MiniProjects_A/A_GamePortals_Demo_old.unity
     guid: 226ecacef60536a4aa6bbbb84788ad07
+  - enabled: 1
+    path: Assets/_Project/Scenes/Main.unity
+    guid: d93dfbc4a85e525428c59821eaf9859a
+  - enabled: 1
+    path: Assets/_Project/Scenes/Levels/Level1_FoodCourt.unity
+    guid: cff4cbc272487f043873a0eaf12a8398
+  - enabled: 1
+    path: Assets/_Project/Scenes/Levels/Level2_ToyFloor.unity
+    guid: b6c660ee58ea0014e8369e67af2ea960
+  - enabled: 1
+    path: Assets/_Project/Scenes/Levels/Level3_Theater.unity
+    guid: d9660da7829e62049872090d93f7df98
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

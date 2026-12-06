@@ -1,8 +1,9 @@
+using Game.Core;
 using UnityEngine;
 
 namespace Game.Level
 {
-    public sealed class LevelContext : MonoBehaviour
+    public sealed class LevelContext : MonoBehaviour, ILevelContext
     {
         [SerializeField, Min(1)] private int _levelIndex = 1;
         [SerializeField] private int _floor = -1;
