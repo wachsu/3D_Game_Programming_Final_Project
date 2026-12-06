@@ -121,7 +121,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 3016258109129346481}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Restaurant
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -163,7 +163,7 @@ GameObject:
   - component: {fileID: 7127058518756522795}
   - component: {fileID: 3265601257711724114}
   - component: {fileID: 2170703748238536005}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Wall (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -275,7 +275,7 @@ GameObject:
   - component: {fileID: 8256480869896523757}
   - component: {fileID: 7651507051500632346}
   - component: {fileID: 7825716364730236683}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: RightDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -387,7 +387,7 @@ GameObject:
   - component: {fileID: 1413703937463148419}
   - component: {fileID: 2323130689371585095}
   - component: {fileID: 5968052045531179433}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: LeftDivider
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -499,7 +499,7 @@ GameObject:
   - component: {fileID: 8628692762928796127}
   - component: {fileID: 4230069018833774284}
   - component: {fileID: 6303049656001108317}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: SignBoard
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -611,7 +611,7 @@ GameObject:
   - component: {fileID: 3971732366449732098}
   - component: {fileID: 315232292204019162}
   - component: {fileID: 4232035327235928218}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: Wall
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -722,7 +722,7 @@ GameObject:
   - component: {fileID: 8481454306644824283}
   - component: {fileID: 4879817675580834910}
   - component: {fileID: 370968142951512760}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: RestaurantName
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -955,6 +955,10 @@ PrefabInstance:
     - target: {fileID: 919132149155446097, guid: cbbdf61e542cc734a8285dc029469845, type: 3}
       propertyPath: m_Name
       value: computerScreen
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: cbbdf61e542cc734a8285dc029469845, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
