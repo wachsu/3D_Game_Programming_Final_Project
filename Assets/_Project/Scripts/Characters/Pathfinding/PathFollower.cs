@@ -93,6 +93,20 @@ namespace Game.Characters.Pathfinding
         // 有路徑還沒走完
         public bool HasPath => _index < _path.Count;
 
+        // 讓其他腳本 (例如走得比較慢的老人) 用程式設定走路速度
+        public float WalkSpeed
+        {
+            get => _walkSpeed;
+            set => _walkSpeed = Mathf.Max(0f, value);
+        }
+
+        // 讓頻繁找路的 AI 關掉 Console 訊息
+        public bool LogPath
+        {
+            get => _logPath;
+            set => _logPath = value;
+        }
+
         // 立刻停下：清掉路徑和小球，速度歸零 (動畫由 Animator 的 damping 平滑回 Idle)
         public void Stop()
         {
