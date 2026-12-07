@@ -21,7 +21,7 @@ The scene can be regenerated from the Unity menu **Game > Build Main Menu Scene*
 - **Function selection** with mouse and keyboard/gamepad navigation; the first button of each panel is focused automatically.
 - **Panels with cross-fade:** Main, How to Play, Settings, Credits, Intro Story.
 - **Intro story** shown with a typewriter effect; Space / E / click skips the typing, then starts the game.
-- **Continue** is enabled only when `Application.persistentDataPath/save.json` exists (Save & Load is mini project 4.E.1).
+- **Continue** is enabled only when `Application.persistentDataPath/save.json` exists (written by 4.E.1, see `README_SaveLoad.md`).
 - **Settings:** master volume, mute, fullscreen; stored in `PlayerPrefs` and applied on startup.
 - **Animated 3D backdrop:** 80 food prefabs generated in a loop, each spinning, bobbing and drifting with its own random parameters; the camera sways slowly.
 - **Button feedback:** scale-up animation and a blip sound on hover / selection.
