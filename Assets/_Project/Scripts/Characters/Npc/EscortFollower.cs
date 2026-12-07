@@ -28,6 +28,7 @@ namespace Game.Characters
         [Header("Rescue Target")]
         [SerializeField, Tooltip("留空則使用 scene 名稱 + 階層路徑，同一關內不可重複")] private string _id;
         [SerializeField] private string _displayName = "Grandma";
+        [SerializeField, Tooltip("大人 / 小孩 / 老人，HUD 和救援清單會用到")] private NpcType _type = NpcType.Elderly;
 
         [Header("References")]
         [SerializeField] private AStarGrid _grid;          // 空白時自動找場景裡的 AStarGrid
@@ -39,7 +40,7 @@ namespace Game.Characters
         [SerializeField] private float _interactRange = 2.5f;     // 玩家多近按 E 才有效
 
         [Header("Follow")]
-        [SerializeField] private float _walkSpeed = 1.2f;         // 老人走得慢 (玩家約 4~6 m/s)
+        [SerializeField] private float _walkSpeed = 1.2f;         // 老人 1.2、大人約 3、小孩約 3.5 (玩家約 4~6 m/s)
         [SerializeField] private float _followDistance = 1.8f;    // 跟玩家保持的距離，不會撞上玩家
         [SerializeField] private float _resumeDistance = 2.6f;    // 停下後玩家超過這距離才再走 (比 follow 大，才不會一直走走停停)
         [SerializeField] private float _repathInterval = 0.5f;    // 每隔幾秒重新找路
@@ -70,7 +71,7 @@ namespace Game.Characters
         // ---- IRescueTarget ----
         public string Id => string.IsNullOrEmpty(_id) ? HierarchyPath(transform) : _id;
         public string DisplayName => _displayName;
-        public NpcType Type => NpcType.Elderly;
+        public NpcType Type => _type;
         public Transform Transform => transform;
         public RescueState State
         {
@@ -93,7 +94,7 @@ namespace Game.Characters
             if (_label == null)
                 _label = GetComponentInChildren<TMP_Text>();
             if (_grid == null)
-                _grid = FindFirstObjectByType<AStarGrid>();
+                _grid = FindGridInMyScene();
             _follower.Grid = _grid;   // prefab 不能直接拖場景裡的網格，所以用程式指定
             _follower.WalkSpeed = _walkSpeed;
             _follower.LogPath = _logPath;
@@ -125,8 +126,23 @@ namespace Game.Characters
             ChangeState(EscortState.Waiting);
         }
 
+        // 找同一個 scene 裡的網格。換關時新舊兩關會同時載入一下子，
+        // 如果抓到上一關的網格，上一關卸載後網格就不見了，NPC 會完全不動
+        private AStarGrid FindGridInMyScene()
+        {
+            foreach (AStarGrid grid in FindObjectsByType<AStarGrid>(FindObjectsSortMode.None))
+                if (grid.gameObject.scene == gameObject.scene)
+                    return grid;
+            return FindFirstObjectByType<AStarGrid>();
+        }
+
         private void Update()
         {
+            if (_grid == null)   // 保險：網格被卸載了就重新找
+            {
+                _grid = FindGridInMyScene();
+                _follower.Grid = _grid;
+            }
             if (_player == null || _grid == null)
                 return;
 
