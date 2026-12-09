@@ -12,6 +12,7 @@ namespace Game.Level
         private sealed class Obstacle
         {
             public Collider Collider;
+            [NonSerialized] public bool IsPopcorn;
             [Min(0.1f)] public float ModelHeight = 0.55f;
         }
 
@@ -35,6 +36,9 @@ namespace Game.Level
         [SerializeField, Min(0.1f)] private float _pushRange = 1.5f;
         [SerializeField, Min(0f)] private float _walkPushSpeed = 1.2f;
         [SerializeField, Min(0.1f)] private float _kickSpeed = 6f;
+
+        [SerializeField] private AudioClip _popcornKickSound;
+        [SerializeField] private AudioClip _sodaKickSound;
 
         private readonly List<Obstacle> _obstacles = new();
         private readonly HashSet<Rigidbody> _spawnedBodies = new();
@@ -91,12 +95,12 @@ namespace Game.Level
                     batchPositions.Add(point);
                     if (UnityEngine.Random.Range(0, popcornLeft + sodaLeft) < popcornLeft)
                     {
-                        SpawnObstacle(room, point, popcorn, _popcornTemplate.ModelHeight);
+                        SpawnObstacle(room, point, popcorn, _popcornTemplate.ModelHeight, true);
                         popcornLeft--;
                     }
                     else
                     {
-                        SpawnObstacle(room, point, soda, _sodaTemplate.ModelHeight);
+                        SpawnObstacle(room, point, soda, _sodaTemplate.ModelHeight, false);
                         sodaLeft--;
                     }
                 }
@@ -106,7 +110,7 @@ namespace Game.Level
             }
         }
 
-        private void SpawnObstacle(ScreeningRoom room, Vector2 point, Rigidbody template, float height)
+        private void SpawnObstacle(ScreeningRoom room, Vector2 point, Rigidbody template, float height, bool isPopcorn)
         {
             Rigidbody copy = Instantiate(template, room.RoomRoot);
             copy.transform.SetLocalPositionAndRotation(
@@ -116,7 +120,8 @@ namespace Game.Level
             var obstacle = new Obstacle
             {
                 Collider = copy.GetComponentInChildren<Collider>(),
-                ModelHeight = height
+                ModelHeight = height,
+                IsPopcorn = isPopcorn
             };
             FitCollider(obstacle);
             copy.transform.localRotation = UnityEngine.Random.rotationUniform;
@@ -218,6 +223,7 @@ namespace Game.Level
             Vector3 forward = Vector3.ProjectOnPlane(_controller.transform.forward, Vector3.up).normalized;
             float closest = _pushRange;
             Rigidbody nearest = null;
+            Obstacle closestObstacle = null;
             Vector3 pushDirection = Vector3.zero;
 
             foreach (Obstacle obstacle in _obstacles)
@@ -249,6 +255,7 @@ namespace Game.Level
 
                 closest = distance;
                 nearest = body;
+                closestObstacle = obstacle;
                 pushDirection = offset.normalized;
             }
 
@@ -256,8 +263,15 @@ namespace Game.Level
                 return;
 
             float speedToAdd = _kickSpeed - Vector3.Dot(nearest.linearVelocity, pushDirection);
-            if (speedToAdd > 0f)
-                nearest.AddForce(pushDirection * speedToAdd, ForceMode.VelocityChange);
+            if (speedToAdd <= 0f)
+                return;
+
+            nearest.AddForce(pushDirection * speedToAdd, ForceMode.VelocityChange);
+            bool popcorn = closestObstacle.IsPopcorn;
+            Vector3 opening = nearest.transform.TransformPoint(Vector3.up * closestObstacle.ModelHeight * 0.9f);
+            LevelInteractionFx.Play(transform,
+                popcorn ? LevelInteractionFx.Effect.Popcorn : LevelInteractionFx.Effect.Soda,
+                popcorn ? _popcornKickSound : _sodaKickSound, opening, (pushDirection + Vector3.up).normalized);
         }
     }
 }

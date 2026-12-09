@@ -8,6 +8,11 @@ namespace Game.Level
     {
         [SerializeField] private float speedMultiplier = 1.8f;
 
+        [SerializeField] private AudioClip _enterSound;
+        [SerializeField, Min(0.1f)] private float _fxInterval = 2f;
+
+        private float _nextFxTime;
+
         private EnvironmentPlayerMovement playerMovement;
         private IPlayerMotor _playerMotor;
         private Collider _playerCollider;
@@ -32,8 +37,23 @@ namespace Game.Level
                 else
                     playerMovement.SetSpeedMultiplier(speedMultiplier);
 
-                Debug.Log("Speed Track active.");
+                PlaySpeedFx();
             }
+        }
+
+        private void Update()
+        {
+            if (occupiedZones.Count > 0 && _playerCollider != null &&
+                _playerCollider.enabled && _playerCollider.gameObject.activeInHierarchy &&
+                Time.time >= _nextFxTime)
+                PlaySpeedFx();
+        }
+
+        private void PlaySpeedFx()
+        {
+            LevelInteractionFx.Play(transform, LevelInteractionFx.Effect.Sprint, _enterSound,
+                LevelInteractionFx.Feet(_playerCollider), -_playerCollider.transform.forward);
+            _nextFxTime = Time.time + Mathf.Max(0.1f, _fxInterval);
         }
 
         public void ExitZone(LevelSpeedTrackZone zone, Collider player)
