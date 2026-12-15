@@ -88,6 +88,15 @@ namespace Game.Characters
 
         public EscortState EscortPhase => _state;
 
+        // NpcSpawner 用：同一關有好幾個護送 NPC 時，把跟隨距離往後錯開，才不會擠在同一個位置
+        public void AddFollowDistance(float extra)
+        {
+            _followDistance += extra;
+            _resumeDistance += extra;
+            _comeBackDistance = Mathf.Max(_comeBackDistance, _resumeDistance);
+            _tooFarDistance = Mathf.Max(_tooFarDistance, _comeBackDistance + 1f);
+        }
+
         private void Awake()
         {
             _follower = GetComponent<PathFollower>();
