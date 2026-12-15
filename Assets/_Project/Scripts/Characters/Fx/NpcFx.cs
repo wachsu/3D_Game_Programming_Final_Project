@@ -1,0 +1,172 @@
+// Written by Claude (AI assistant).
+using UnityEngine;
+
+namespace Game.Characters.Fx
+{
+    /// <summary>
+    /// 護送 NPC 的特效和音效：監聽自己的 FSM 換狀態 (EscortFollower.StateChanged)，播對應的粒子和聲音。
+    /// EscortFollower 會自動加上這個元件，prefab 不用另外設定。
+    ///
+    ///   Waiting → Following       ✨ Sparkle      🔊 Accept
+    ///   Distracted (小孩)          ⭐ DistractPop  🔊 KidWow
+    ///   RunningToToy (小孩)        💨 RunDust      🔊 Footstep (持續)
+    ///   PlayingWithToy (小孩)      🎉 Confetti
+    ///   LaggingBehind (老人)       💦 Sweat        🔊 ElderHuff
+    ///   Recovering (老人)          💦 Sweat + ☁ BreathPuff  🔊 ElderHuff
+    ///   Avoiding (大人)            💨 RunDust      🔊 AdultExcuse
+    /// </summary>
+    [RequireComponent(typeof(EscortFollower))]
+    public class NpcFx : MonoBehaviour
+    {
+        [SerializeField, Range(0f, 1f)] private float _volume = 0.8f;
+        [SerializeField] private float _footstepInterval = 0.22f;
+
+        private EscortFollower _npc;
+        private AudioSource _audio;
+        private float _height = 1.6f;
+        private string _previous = "";
+        private float _footstepTimer;
+
+        // 持續型的粒子：第一次用到時才建立
+        private ParticleSystem _confetti, _sweat, _breath, _dust;
+
+        private void Awake()
+        {
+            _npc = GetComponent<EscortFollower>();
+            var cc = GetComponent<CharacterController>();
+            if (cc != null)
+                _height = cc.height;
+
+            _audio = gameObject.AddComponent<AudioSource>();
+            _audio.playOnAwake = false;
+            // 一半 3D：聽得出聲音從哪邊來，但鏡頭離 NPC 十幾公尺也還聽得清楚
+            // (原本完全 3D、25 m 就沒聲音，鏡頭在 20 m 外時幾乎聽不到)
+            _audio.spatialBlend = 0.5f;
+            _audio.rolloffMode = AudioRolloffMode.Linear;
+            _audio.minDistance = 6f;
+            _audio.maxDistance = 45f;
+        }
+
+        private void OnEnable() => EscortFollower.StateChanged += OnStateChanged;
+        private void OnDisable() => EscortFollower.StateChanged -= OnStateChanged;
+
+        private void Update()
+        {
+            // 小孩跑去玩具時，固定間隔播腳步聲
+            if (_previous == "RunningToToy")
+            {
+                _footstepTimer -= Time.deltaTime;
+                if (_footstepTimer <= 0f)
+                {
+                    _footstepTimer = _footstepInterval;
+                    Play(NpcAudio.Footstep(), 0.5f, Random.Range(0.9f, 1.15f));
+                }
+            }
+        }
+
+        private void OnStateChanged(EscortFollower npc, string state)
+        {
+            if (npc != _npc)
+                return;
+
+            // 先把持續型的效果都關掉，再依新狀態打開需要的
+            SetLoop(ref _confetti, false, () => NpcParticles.Confetti(transform, _height));
+            SetLoop(ref _sweat, false, () => NpcParticles.Sweat(transform, _height));
+            SetLoop(ref _breath, false, () => NpcParticles.BreathPuff(transform, _height));
+            SetLoop(ref _dust, false, () => NpcParticles.RunDust(transform));
+
+            switch (state)
+            {
+                case "Following":
+                    if (_previous == "Waiting")
+                    {
+                        PlayOnce(NpcParticles.Sparkle(transform, _height));
+                        Play(NpcAudio.Accept(), 1f);
+                    }
+                    break;
+
+                case "Distracted":
+                    PlayOnce(NpcParticles.DistractPop(transform, _height));
+                    Play(NpcAudio.KidWow(), 1f);
+                    break;
+
+                case "RunningToToy":
+                    SetLoop(ref _dust, true, () => NpcParticles.RunDust(transform));
+                    _footstepTimer = 0f;
+                    break;
+
+                case "PlayingWithToy":
+                    SetLoop(ref _confetti, true, () => NpcParticles.Confetti(transform, _height));
+                    break;
+
+                case "LaggingBehind":
+                    SetLoop(ref _sweat, true, () => NpcParticles.Sweat(transform, _height));
+                    Play(NpcAudio.ElderHuff(), 0.9f);
+                    break;
+
+                case "Recovering":
+                    SetLoop(ref _sweat, true, () => NpcParticles.Sweat(transform, _height));
+                    SetLoop(ref _breath, true, () => NpcParticles.BreathPuff(transform, _height));
+                    Play(NpcAudio.ElderHuff(), 0.9f, 0.9f);
+                    break;
+
+                case "Avoiding":
+                    SetLoop(ref _dust, true, () => NpcParticles.RunDust(transform));
+                    Play(NpcAudio.AdultExcuse(), 1f);
+                    break;
+            }
+            _previous = state;
+        }
+
+        // 測試用：Play 時在 Inspector 對 NpcFx 按右鍵 → Test Sounds，依序播全部音效
+        [ContextMenu("Test Sounds")]
+        private void TestSounds()
+        {
+            if (!Application.isPlaying)
+            {
+                Debug.Log("[NpcFx] 請在 Play 模式下測試");
+                return;
+            }
+            Debug.Log($"[NpcFx] 測試音效：AudioListener.volume = {AudioListener.volume}, AudioListener.pause = {AudioListener.pause}, " +
+                      $"離鏡頭 {(Camera.main != null ? Vector3.Distance(Camera.main.transform.position, transform.position).ToString("0.0") : "?")} m");
+            StartCoroutine(TestRoutine());
+        }
+
+        private System.Collections.IEnumerator TestRoutine()
+        {
+            foreach (AudioClip clip in new[] { NpcAudio.Accept(), NpcAudio.KidWow(), NpcAudio.ElderHuff(), NpcAudio.AdultExcuse(), NpcAudio.Footstep() })
+            {
+                Play(clip, 1f);
+                yield return new WaitForSeconds(clip.length + 0.3f);
+            }
+        }
+
+        private void Play(AudioClip clip, float volume, float pitch = 1f)
+        {
+            _audio.pitch = pitch;
+            _audio.PlayOneShot(clip, volume * _volume);
+        }
+
+        // 一次性的粒子：播完自己刪掉
+        private static void PlayOnce(ParticleSystem ps)
+        {
+            ps.Play();
+            Destroy(ps.gameObject, 2f);
+        }
+
+        private static void SetLoop(ref ParticleSystem ps, bool on, System.Func<ParticleSystem> create)
+        {
+            if (on)
+            {
+                if (ps == null)
+                    ps = create();
+                if (!ps.isPlaying)
+                    ps.Play();
+            }
+            else if (ps != null && ps.isPlaying)
+            {
+                ps.Stop(true, ParticleSystemStopBehavior.StopEmitting);   // 已經噴出去的讓它自然消失
+            }
+        }
+    }
+}

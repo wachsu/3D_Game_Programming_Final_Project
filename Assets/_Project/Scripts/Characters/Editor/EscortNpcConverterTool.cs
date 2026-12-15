@@ -127,9 +127,9 @@ namespace Game.Characters.EditorTools
             so.FindProperty("_type").enumValueIndex = (int)type;
             so.FindProperty("_displayName").stringValue = DefaultName(type, female, model.name);
             so.FindProperty("_walkSpeed").floatValue = DefaultSpeed(type);
-            // 同時選好幾個人時，每個人跟玩家的距離錯開 1 m，才不會擠在同一個位置
-            so.FindProperty("_followDistance").floatValue = 1.8f + index * 1.0f;
-            so.FindProperty("_resumeDistance").floatValue = 2.6f + index * 1.0f;
+            // 同時選好幾個人時，每個人跟玩家的距離錯開 0.8 m，才不會擠在同一個位置
+            so.FindProperty("_followDistance").floatValue = 1.2f + index * 0.8f;
+            so.FindProperty("_resumeDistance").floatValue = 2.0f + index * 0.8f;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             // 頭上的文字

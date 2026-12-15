@@ -15,8 +15,10 @@ namespace Game.Characters
         [SerializeField] private NpcSpawnList _list;
 
         [Header("Follow distance")]
-        [SerializeField, Tooltip("每個護送 NPC 跟玩家的距離往後錯開幾公尺，同時帶好幾個人時才不會擠在一起")]
-        private float _followStagger = 1.0f;
+        [SerializeField, Tooltip("第一個護送 NPC 跟玩家保持的距離 (公尺)。會蓋過 prefab 裡的設定，所有 NPC 統一在這裡調")]
+        private float _followDistance = 1.2f;
+        [SerializeField, Tooltip("之後每個護送 NPC 再往後錯開幾公尺，同時帶好幾個人時才不會擠在一起")]
+        private float _followStagger = 0.8f;
 
         public NpcSpawnList List => _list;
 
@@ -41,7 +43,7 @@ namespace Game.Characters
                 EscortFollower follower = npc.GetComponent<EscortFollower>();
                 if (follower != null)
                 {
-                    follower.AddFollowDistance(escortIndex * _followStagger);
+                    follower.SetFollowDistance(_followDistance + escortIndex * _followStagger);
                     escortIndex++;
                 }
             }
