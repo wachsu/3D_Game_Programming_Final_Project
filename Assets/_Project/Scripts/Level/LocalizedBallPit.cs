@@ -16,6 +16,8 @@ namespace Game.Level
         [SerializeField]
         private Vector3 areaSize = new Vector3(5f, 2f, 4f);
 
+        [SerializeField, Min(0f)] private float spawnHeightOffset;
+
         [SerializeField, Min(1)] private int maxAttemptsPerBall = 200;
 
         [Header("Physics")]
@@ -81,7 +83,7 @@ namespace Game.Level
                     {
                         Vector3 localPosition = new Vector3(
                             Random.Range(-areaSize.x / 2f + radius, areaSize.x / 2f - radius),
-                            Random.Range(radius, areaSize.y - radius),
+                            spawnHeightOffset + Random.Range(radius, areaSize.y - radius),
                             Random.Range(-areaSize.z / 2f + radius, areaSize.z / 2f - radius)
                         );
 

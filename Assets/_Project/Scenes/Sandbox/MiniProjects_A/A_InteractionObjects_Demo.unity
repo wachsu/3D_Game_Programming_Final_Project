@@ -9940,7 +9940,8 @@ MonoBehaviour:
   ballCount: 6000
   ballDiameter: 0.3
   areaSize: {x: 20, y: 0.8, z: 25}
-  maxAttemptsPerBall: 200
+  spawnHeightOffset: 1
+  maxAttemptsPerBall: 500
   obstacleLayers:
     serializedVersion: 2
     m_Bits: 4294967295
@@ -9950,8 +9951,8 @@ MonoBehaviour:
   - {r: 0.43503025, g: 0.71172184, b: 0.9811321, a: 1}
   - {r: 0.6132076, g: 1, b: 0.6132076, a: 1}
   - {r: 1, g: 1, b: 1, a: 1}
-  ballsPerBatch: 20
-  batchInterval: 0.005
+  ballsPerBatch: 100
+  batchInterval: 0.001
   _activateRadius: 2.5
   _freezeRadius: 3
   _pushSpeed: 2

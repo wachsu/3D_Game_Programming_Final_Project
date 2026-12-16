@@ -7,6 +7,8 @@ namespace Game.Level
     {
         [SerializeField] private float jumpHeight = 4f;
 
+        [SerializeField] private AudioClip _bounceSound;
+
         private EnvironmentPlayerMovement _player;
         private IPlayerMotor _playerMotor;
         private CharacterController _controller;
@@ -38,8 +40,14 @@ namespace Game.Level
 
             if (_playerMotor == null)
             {
-                if (_player != null && _player.IsGrounded)
+                if (_player != null && !_player.IsGrounded)
+                    _waitingForTakeoff = false;
+                else if (_player != null && !_waitingForTakeoff)
+                {
+                    _waitingForTakeoff = true;
                     _player.Jump(jumpHeight);
+                    PlayBounce(other);
+                }
                 return;
             }
 
@@ -51,7 +59,14 @@ namespace Game.Level
             {
                 _waitingForTakeoff = true;
                 _playerMotor.Jump(jumpHeight);
+                PlayBounce(other);
             }
+        }
+
+        private void PlayBounce(Collider player)
+        {
+            LevelInteractionFx.Play(transform, LevelInteractionFx.Effect.Bounce, _bounceSound,
+                LevelInteractionFx.Feet(player), Vector3.up);
         }
 
         private void OnTriggerExit(Collider other)

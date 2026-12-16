@@ -7,6 +7,8 @@ namespace Game.Level
     {
         [SerializeField, Range(0.1f, 1f)] private float _speedMultiplier = 0.4f;
 
+        [SerializeField] private AudioClip _enterSound;
+
         private Collider _playerCollider;
         private IPlayerMotor _playerMotor;
 
@@ -19,6 +21,8 @@ namespace Game.Level
             _playerCollider = other;
             _playerMotor = motor;
             PlayerZoneSpeed.Set(motor, this, _speedMultiplier);
+            LevelInteractionFx.Play(transform, LevelInteractionFx.Effect.BallPit, _enterSound,
+                LevelInteractionFx.Feet(other), Vector3.up);
         }
 
         private void OnTriggerExit(Collider other)
