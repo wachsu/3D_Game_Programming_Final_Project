@@ -29,13 +29,12 @@ namespace Game.Characters.EditorTools
             "Environment/SinkandTrayReturn/WallL",
             "Environment/SinkandTrayReturn/TrayReturn/WallL (1)",
             "Environment/SinkandTrayReturn/StaffOnly_4/StaffOnly",
-            "RestroomArea/DividerL",
-            "RestroomArea/Wall",
-            "RestroomArea/WallB",
+            // 2026-12 徐畹茜重做了廁所區 (加隔間)，牆的名字改成 WallLeft1 / WallLeft2
+            "RestroomArea/WallLeft1",
+            "RestroomArea/WallLeft2",
             "RestroomArea/WallWithDoor/WallL",
             "RestroomArea/WallWithDoor/WallM/WallB (3)",
             "RestroomArea/WallWithDoor/WallR",
-            "RestroomArea/StaffOnly_3/StaffOnly",
             "Storefronts/StaffOnly/StaffOnly",
             "Storefronts/StaffOnly_2/StaffOnly (1)",
         };
