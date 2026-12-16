@@ -85,7 +85,7 @@ namespace Game.UI
             t.fontSize = _fontSize;
             t.alignment = align;
             t.raycastTarget = false;
-            t.enableWordWrapping = false;
+            t.textWrappingMode = TextWrappingModes.NoWrap;
             return t;
         }
 
