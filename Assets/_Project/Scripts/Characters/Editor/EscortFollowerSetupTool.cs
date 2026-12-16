@@ -23,7 +23,7 @@ namespace Game.Characters.EditorTools
 
         const string ControllerPath = "Assets/_Project/Art/Characters/Animations/ElderLocomotion.controller";
         const string PlayerPrefab   = "Assets/_Project/Prefabs/Characters/Player.prefab";
-        const string ElderPrefab    = "Assets/_Project/Prefabs/Characters/Elder.prefab";
+        const string ElderPrefab    = "Assets/_Project/Prefabs/Characters/Elders/Elder.prefab";
         const string SceneFolder    = "Assets/_Project/Scenes/Sandbox/MiniProjects_Characters";
         const string ScenePath      = SceneFolder + "/EscortFollower_Test.unity";
 
@@ -54,6 +54,7 @@ namespace Game.Characters.EditorTools
             if (controller == null)
                 return null;
             EnsureFolder("Assets/_Project/Prefabs", "Characters");
+            EnsureFolder("Assets/_Project/Prefabs/Characters", "Elders");
 
             var root = new GameObject("Elder");
 

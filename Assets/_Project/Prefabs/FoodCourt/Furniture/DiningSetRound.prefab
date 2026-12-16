@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 76146644899424668}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: DiningSetRound
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -49,6 +49,10 @@ PrefabInstance:
     - target: {fileID: 1551791903742626393, guid: d603af994432b0c49a259de608fd4110, type: 3}
       propertyPath: m_Name
       value: chair (1)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1551791903742626393, guid: d603af994432b0c49a259de608fd4110, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 2216547475237916899, guid: d603af994432b0c49a259de608fd4110, type: 3}
       propertyPath: m_LocalPosition.x
@@ -141,6 +145,10 @@ PrefabInstance:
     - target: {fileID: 1551791903742626393, guid: d603af994432b0c49a259de608fd4110, type: 3}
       propertyPath: m_Name
       value: chair (5)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1551791903742626393, guid: d603af994432b0c49a259de608fd4110, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 2216547475237916899, guid: d603af994432b0c49a259de608fd4110, type: 3}
       propertyPath: m_LocalPosition.x
@@ -282,6 +290,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: tableRound
       objectReference: {fileID: 0}
+    - target: {fileID: 6696208183711787394, guid: daa8efcca913e6b4f957dc9c90acbcc3, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -333,6 +345,10 @@ PrefabInstance:
     - target: {fileID: 1551791903742626393, guid: d603af994432b0c49a259de608fd4110, type: 3}
       propertyPath: m_Name
       value: chair (3)
+      objectReference: {fileID: 0}
+    - target: {fileID: 1551791903742626393, guid: d603af994432b0c49a259de608fd4110, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 2216547475237916899, guid: d603af994432b0c49a259de608fd4110, type: 3}
       propertyPath: m_LocalPosition.x
@@ -426,6 +442,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: chair (4)
       objectReference: {fileID: 0}
+    - target: {fileID: 1551791903742626393, guid: d603af994432b0c49a259de608fd4110, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 2216547475237916899, guid: d603af994432b0c49a259de608fd4110, type: 3}
       propertyPath: m_LocalPosition.x
       value: 7.85
@@ -518,6 +538,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: chair (2)
       objectReference: {fileID: 0}
+    - target: {fileID: 1551791903742626393, guid: d603af994432b0c49a259de608fd4110, type: 3}
+      propertyPath: m_Layer
+      value: 8
+      objectReference: {fileID: 0}
     - target: {fileID: 2216547475237916899, guid: d603af994432b0c49a259de608fd4110, type: 3}
       propertyPath: m_LocalPosition.x
       value: 11.43
@@ -609,6 +633,10 @@ PrefabInstance:
     - target: {fileID: 1551791903742626393, guid: d603af994432b0c49a259de608fd4110, type: 3}
       propertyPath: m_Name
       value: chair
+      objectReference: {fileID: 0}
+    - target: {fileID: 1551791903742626393, guid: d603af994432b0c49a259de608fd4110, type: 3}
+      propertyPath: m_Layer
+      value: 8
       objectReference: {fileID: 0}
     - target: {fileID: 2216547475237916899, guid: d603af994432b0c49a259de608fd4110, type: 3}
       propertyPath: m_LocalPosition.x

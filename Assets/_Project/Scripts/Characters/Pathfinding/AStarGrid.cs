@@ -13,6 +13,8 @@ namespace Game.Characters.Pathfinding
         [Header("Obstacle Check")]
         [SerializeField] private LayerMask _obstacleMask;
         [SerializeField] private float _agentRadius = 0.3f;
+        [SerializeField, Tooltip("比這個高度矮的東西 (地毯、跑道) 不算障礙物。0 = 從地面開始檢查")]
+        private float _stepHeight = 0f;
 
         private GridNode[,] _nodes;
         private int _countX, _countZ;
@@ -45,9 +47,10 @@ namespace Game.Characters.Pathfinding
                     Vector3 center = bottomLeft + new Vector3(x * _nodeSize + _nodeSize / 2f, 0f, z * _nodeSize + _nodeSize / 2f);
 
                     // 計算角色形狀膠囊的大小 (半徑 _agentRadius、高 1.7 m) 會不會碰到障礙物，會碰到: blocked = true
-                    Vector3 bottom = center + Vector3.up * _agentRadius;
-                    Vector3 top = center + Vector3.up * (1.7f - _agentRadius);
-                    bool blocked = Physics.CheckCapsule(bottom, top, _agentRadius, _obstacleMask);
+                    // 膠囊底部從 _stepHeight 開始，比它矮的東西可以跨過去；觸發區 (Trigger) 不算障礙物
+                    Vector3 bottom = center + Vector3.up * (_stepHeight + _agentRadius);
+                    Vector3 top = center + Vector3.up * Mathf.Max(1.7f - _agentRadius, _stepHeight + _agentRadius);
+                    bool blocked = Physics.CheckCapsule(bottom, top, _agentRadius, _obstacleMask, QueryTriggerInteraction.Ignore);
 
                     bool walkable = !blocked;
                     _nodes[x, z] = new GridNode(x, z, center, walkable);

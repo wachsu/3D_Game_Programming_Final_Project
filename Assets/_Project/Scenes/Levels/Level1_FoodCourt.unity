@@ -305,7 +305,7 @@ GameObject:
   - component: {fileID: 25453997}
   - component: {fileID: 25453996}
   - component: {fileID: 25453995}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WallB (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1335,6 +1335,57 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
+--- !u!1 &80612318
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 80612320}
+  - component: {fileID: 80612319}
+  m_Layer: 0
+  m_Name: AStarGrid
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &80612319
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 80612318}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c36b61250fc93427b88e063a9df2ffca, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.Pathfinding.AStarGrid
+  _worldSize: {x: 60, y: 40}
+  _nodeSize: 0.5
+  _obstacleMask:
+    serializedVersion: 2
+    m_Bits: 256
+  _agentRadius: 0.3
+  _stepHeight: 0
+--- !u!4 &80612320
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 80612318}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -5, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &83300710
 GameObject:
   m_ObjectHideFlags: 0
@@ -2603,7 +2654,7 @@ GameObject:
   - component: {fileID: 150625573}
   - component: {fileID: 150625572}
   - component: {fileID: 150625571}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WallL (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3877,7 +3928,7 @@ GameObject:
   - component: {fileID: 212118969}
   - component: {fileID: 212118968}
   - component: {fileID: 212118967}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: DividerR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -7334,7 +7385,7 @@ GameObject:
   - component: {fileID: 401942157}
   - component: {fileID: 401942156}
   - component: {fileID: 401942155}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WallR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -8102,7 +8153,7 @@ GameObject:
   - component: {fileID: 477963340}
   - component: {fileID: 477963339}
   - component: {fileID: 477963338}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WallC
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -9853,7 +9904,7 @@ GameObject:
   - component: {fileID: 584604831}
   - component: {fileID: 584604830}
   - component: {fileID: 584604829}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WallL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -12986,7 +13037,7 @@ GameObject:
   - component: {fileID: 711500068}
   - component: {fileID: 711500067}
   - component: {fileID: 711500066}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: StaffOnly
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -13098,7 +13149,7 @@ GameObject:
   - component: {fileID: 714337049}
   - component: {fileID: 714337048}
   - component: {fileID: 714337047}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WallB (3)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -17460,7 +17511,7 @@ GameObject:
   - component: {fileID: 960007717}
   - component: {fileID: 960007716}
   - component: {fileID: 960007715}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WallL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -18317,6 +18368,53 @@ Transform:
   - {fileID: 865966221}
   m_Father: {fileID: 1353616512}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &992705905
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 992705907}
+  - component: {fileID: 992705906}
+  m_Layer: 0
+  m_Name: NpcSpawner
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &992705906
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 992705905}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5e98a81684941483eb143bbce1bd2d5c, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.NpcSpawner
+  _list: {fileID: 11400000, guid: e2f2c1e68583741768a28c9d88cc8456, type: 2}
+  _followDistance: 1.2
+  _followStagger: 0.8
+--- !u!4 &992705907
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 992705905}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1001 &993535477
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -18550,7 +18648,7 @@ GameObject:
   - component: {fileID: 1006420257}
   - component: {fileID: 1006420256}
   - component: {fileID: 1006420255}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WallLeft1
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -19496,7 +19594,7 @@ GameObject:
   - component: {fileID: 1048096289}
   - component: {fileID: 1048096288}
   - component: {fileID: 1048096287}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WallL
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -22595,7 +22693,7 @@ GameObject:
   - component: {fileID: 1204644579}
   - component: {fileID: 1204644578}
   - component: {fileID: 1204644577}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WallR
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -26601,7 +26699,7 @@ GameObject:
   - component: {fileID: 1411721276}
   - component: {fileID: 1411721275}
   - component: {fileID: 1411721274}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: StaffOnly (1)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -30104,7 +30202,7 @@ GameObject:
   - component: {fileID: 1572315910}
   - component: {fileID: 1572315909}
   - component: {fileID: 1572315908}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: WallLeft2
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -34837,7 +34935,7 @@ GameObject:
   - component: {fileID: 1776753080}
   - component: {fileID: 1776753079}
   - component: {fileID: 1776753078}
-  m_Layer: 0
+  m_Layer: 8
   m_Name: StaffOnly
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -47313,3 +47411,5 @@ SceneRoots:
   m_Roots:
   - {fileID: 1299580683}
   - {fileID: 5509638321605120102}
+  - {fileID: 80612320}
+  - {fileID: 992705907}
