@@ -1,0 +1,56 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <!-- Duty Calls: Restroom Rescue — square app / build icon -->
+  <defs>
+    <clipPath id="tile"><rect x="32" y="32" width="960" height="960" rx="210"/></clipPath>
+  </defs>
+
+  <rect x="32" y="32" width="960" height="960" rx="210" fill="#1E6FD9"/>
+  <!-- Warning stripe band -->
+  <g clip-path="url(#tile)">
+    <rect x="-200" y="700" width="1500" height="150" fill="#FFC93C" transform="rotate(-12 512 775)"/>
+    <g fill="#0B2545" transform="rotate(-12 512 775)">
+      <path d="M-100 700 h60 l-70 150 h-60 z"/>
+      <path d="M40 700 h60 l-70 150 h-60 z"/>
+      <path d="M180 700 h60 l-70 150 h-60 z"/>
+      <path d="M320 700 h60 l-70 150 h-60 z"/>
+      <path d="M460 700 h60 l-70 150 h-60 z"/>
+      <path d="M600 700 h60 l-70 150 h-60 z"/>
+      <path d="M740 700 h60 l-70 150 h-60 z"/>
+      <path d="M880 700 h60 l-70 150 h-60 z"/>
+      <path d="M1020 700 h60 l-70 150 h-60 z"/>
+      <path d="M1160 700 h60 l-70 150 h-60 z"/>
+    </g>
+  </g>
+  <rect x="32" y="32" width="960" height="960" rx="210" fill="none" stroke="#0B2545" stroke-width="28"/>
+
+  <!-- Speed lines -->
+  <g stroke="#FFC93C" stroke-width="30" stroke-linecap="round">
+    <line x1="140" y1="390" x2="270" y2="390"/>
+    <line x1="110" y1="480" x2="280" y2="480"/>
+    <line x1="150" y1="570" x2="260" y2="570"/>
+  </g>
+
+  <!-- Running figure (navy outline pass, then white) -->
+  <g transform="translate(545 455) scale(1.6) translate(-262 -290)" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <g stroke="#0B2545" stroke-width="54">
+      <polyline points="270,245 215,262 190,222"/>
+      <polyline points="240,330 200,385 150,388"/>
+      <line x1="240" y1="330" x2="282" y2="225"/>
+      <polyline points="240,330 305,365 292,440"/>
+      <polyline points="278,240 338,272 372,236"/>
+    </g>
+    <circle cx="305" cy="175" r="43" fill="#0B2545"/>
+    <g stroke="#FFFFFF" stroke-width="40">
+      <polyline points="270,245 215,262 190,222"/>
+      <polyline points="240,330 200,385 150,388"/>
+      <line x1="240" y1="330" x2="282" y2="225"/>
+      <polyline points="240,330 305,365 292,440"/>
+      <polyline points="278,240 338,272 372,236"/>
+    </g>
+    <circle cx="305" cy="175" r="36" fill="#FFFFFF"/>
+    <g fill="#8FD3FF" stroke="#0B2545" stroke-width="5">
+      <path d="M362 118 q14 22 0 32 q-14 -10 0 -32 z"/>
+      <path d="M385 160 q11 17 0 25 q-11 -8 0 -25 z"/>
+    </g>
+  </g>
+</svg>

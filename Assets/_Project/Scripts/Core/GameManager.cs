@@ -62,6 +62,7 @@ namespace Game.Core
                 return;
             }
             Instance = this;
+            if (GetComponent<ScoreManager>() == null) gameObject.AddComponent<ScoreManager>();
             _player = _playerMotorBehaviour as IPlayerMotor;
             if (_player == null)
                 Debug.LogError("[GameManager] Player Motor Behaviour 沒有指定，或沒有實作 IPlayerMotor。", this);
@@ -115,6 +116,12 @@ namespace Game.Core
                         Restart();
                     break;
             }
+        }
+
+        public void AddTime(float seconds)
+        {
+            if (State != GameState.Playing || !HasTimeLimit || seconds <= 0f) return;
+            TimeLeft = Mathf.Min(TimeLeft + seconds, TimeLimit);
         }
 
         public void Restart()
@@ -240,6 +247,7 @@ namespace Game.Core
             SetupLevel(newScene, level);
             yield return null;   // 讓物件的 Start 先跑完
             CountTargets(newScene);
+            GameEvents.RaiseLevelStarted(CurrentLevel);
             if (restore != null) ApplyRestore(restore);
             State = GameState.Playing;
             if (restore == null) SaveGame(true);   // 每關開始自動存檔
