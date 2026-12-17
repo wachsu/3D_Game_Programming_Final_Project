@@ -13,6 +13,8 @@ namespace Game.Core.Fx
         /// <summary>起跳：音高快速上揚的 boing。</summary>
         public static AudioClip Jump() => Sweep("fx_jump", 220f, 520f, 0.18f, 0.45f, 0.15f);
 
+        public static AudioClip Pickup() => Sweep("fx_pickup", 880f, 1760f, 0.16f, 0.4f, 0f);
+
         /// <summary>落地：低頻悶響 + 一點雜訊，intensity 越大越重。</summary>
         public static AudioClip Land(float intensity = 1f)
         {

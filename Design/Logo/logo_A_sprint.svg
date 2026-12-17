@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600">
+  <!-- Duty Calls: Restroom Rescue — Draft A: sprinting restroom-sign figure -->
+  <defs>
+    <style>
+      @import url('https://fonts.googleapis.com/css2?family=Lilita+One&amp;display=swap');
+      .logo { font-family: 'Lilita One', 'Arial Black', Impact, sans-serif; paint-order: stroke fill; stroke: #0B2545; stroke-linejoin: round; }
+    </style>
+    <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
+      <feDropShadow dx="0" dy="10" stdDeviation="0" flood-color="#0B2545"/>
+    </filter>
+  </defs>
+
+  <!-- Badge -->
+  <g filter="url(#shadow)">
+    <circle cx="260" cy="300" r="205" fill="#1E6FD9" stroke="#0B2545" stroke-width="14"/>
+    <circle cx="260" cy="300" r="178" fill="none" stroke="#FFC93C" stroke-width="8" stroke-dasharray="22 16"/>
+  </g>
+
+  <!-- Speed lines -->
+  <g stroke="#FFC93C" stroke-width="14" stroke-linecap="round">
+    <line x1="105" y1="250" x2="165" y2="250"/>
+    <line x1="90"  y1="295" x2="170" y2="295"/>
+    <line x1="110" y1="340" x2="160" y2="340"/>
+  </g>
+
+  <!-- Running figure -->
+  <g stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <polyline points="270,245 215,262 190,222"/>          <!-- back arm -->
+    <polyline points="240,330 200,385 150,388"/>          <!-- back leg -->
+    <line x1="240" y1="330" x2="282" y2="225"/>           <!-- torso -->
+    <polyline points="240,330 305,365 292,440"/>          <!-- front leg -->
+    <polyline points="278,240 338,272 372,236"/>          <!-- front arm -->
+  </g>
+  <circle cx="305" cy="175" r="36" fill="#FFFFFF"/>
+
+  <!-- Sweat drops -->
+  <g fill="#8FD3FF" stroke="#0B2545" stroke-width="5">
+    <path d="M362 118 q14 22 0 32 q-14 -10 0 -32 z"/>
+    <path d="M385 160 q11 17 0 25 q-11 -8 0 -25 z"/>
+  </g>
+
+  <!-- Wordmark -->
+  <g transform="rotate(-6 800 300)">
+    <text class="logo" x="510" y="185" font-size="62" fill="#FFC93C" stroke-width="14" textLength="330" lengthAdjust="spacingAndGlyphs">DUTY CALLS</text>
+    <g filter="url(#shadow)">
+      <text class="logo" x="500" y="320" font-size="140" fill="#FFFFFF" stroke-width="22" textLength="620" lengthAdjust="spacingAndGlyphs">RESTROOM</text>
+      <text class="logo" x="540" y="460" font-size="140" fill="#FFC93C" stroke-width="22" textLength="500" lengthAdjust="spacingAndGlyphs">RESCUE</text>
+      <text class="logo" x="1060" y="460" font-size="140" fill="#E63946" stroke-width="22">!</text>
+    </g>
+  </g>
+</svg>

@@ -25,6 +25,11 @@ namespace Game.UI
         private float _centerHideAt = -1f;
         private bool _centerSticky;
 
+        private void Awake()
+        {
+            if (GetComponent<ScoreHud>() == null) gameObject.AddComponent<ScoreHud>();
+        }
+
         private void OnEnable()
         {
             GameEvents.LevelCleared += OnLevelCleared;
