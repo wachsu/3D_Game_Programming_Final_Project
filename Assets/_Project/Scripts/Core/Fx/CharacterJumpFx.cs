@@ -66,13 +66,13 @@ namespace Game.Core.Fx
 
         private void OnJump()
         {
-            _audio.PlayOneShot(_jumpClip, _volume);
+            _audio.PlayOneShot(_jumpClip, _volume * Game.UI.GameSettings.SfxVolume);
             ParticleFactory.CreateDust(FeetPosition(), 6, _particleMaterial).Play();
         }
 
         private void OnLand(float intensity)
         {
-            _audio.PlayOneShot(intensity > 0.5f ? _landHard : _landLight, _volume * Mathf.Lerp(0.6f, 1f, intensity));
+            _audio.PlayOneShot(intensity > 0.5f ? _landHard : _landLight, _volume * Game.UI.GameSettings.SfxVolume * Mathf.Lerp(0.6f, 1f, intensity));
             ParticleFactory.CreateDust(FeetPosition(), Mathf.RoundToInt(Mathf.Lerp(6f, 18f, intensity)), _particleMaterial).Play();
         }
 

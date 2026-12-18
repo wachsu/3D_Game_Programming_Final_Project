@@ -42,6 +42,17 @@ namespace Game.Characters
         public bool IsMoving => _horizontalVelocity.sqrMagnitude > 0.01f;
         public Vector3 Velocity => _horizontalVelocity;
 
+        /// <summary>技能升級加成（PlayerProgress 設定）：跑速、跳高的額外比例。</summary>
+        public float RunSpeedBonus { get; set; }
+        public float JumpHeightBonus { get; set; }
+
+        // ---- 狀態讀取（給技能狀態 HUD 使用）----
+        public bool IsRunning => IsMoving && _runAction != null && _runAction.IsPressed();
+        public bool IsGrounded => _controller != null && _controller.isGrounded;
+        public float SpeedMultiplier => _speedMultiplier;
+        /// <summary>速度倍率剩餘秒數；沒有倍率或持續到下次呼叫時為 0 / Infinity。</summary>
+        public float SpeedMultiplierTimeLeft => Mathf.Approximately(_speedMultiplier, 1f) ? 0f : _multiplierTimeLeft;
+
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
@@ -95,7 +106,7 @@ namespace Game.Characters
             right.y = 0f;
             Vector3 moveDir = forward.normalized * input.y + right.normalized * input.x;
 
-            float targetSpeed = (_runAction.IsPressed() ? _runSpeed : _walkSpeed) * _speedMultiplier;
+            float targetSpeed = (_runAction.IsPressed() ? _runSpeed * (1f + RunSpeedBonus) : _walkSpeed) * _speedMultiplier;
             _horizontalVelocity = Vector3.MoveTowards(_horizontalVelocity, moveDir * targetSpeed, _acceleration * dt);
 
             if (moveDir.sqrMagnitude > 0.001f)
@@ -109,7 +120,7 @@ namespace Game.Characters
             if (grounded && _verticalVelocity < 0f)
                 _verticalVelocity = -2f;   // 保持貼地
             if (grounded && _jumpAction.WasPressedThisFrame())
-                Jump(_jumpHeight);
+                Jump(_jumpHeight * (1f + JumpHeightBonus));
             _verticalVelocity += _gravity * dt;
 
             CollisionFlags flags = _controller.Move((_horizontalVelocity + Vector3.up * _verticalVelocity) * dt);

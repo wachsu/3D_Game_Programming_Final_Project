@@ -121,7 +121,7 @@ namespace Game.Level
                 audio.spatialBlend = 1f;
                 audio.minDistance = 2f;
                 audio.maxDistance = 12f;
-                audio.PlayOneShot(clip, 0.65f);
+                audio.PlayOneShot(clip, 0.65f * Game.UI.GameSettings.SfxVolume);
                 duration = Mathf.Max(duration, clip.length);
             }
             Object.Destroy(emitter, duration);

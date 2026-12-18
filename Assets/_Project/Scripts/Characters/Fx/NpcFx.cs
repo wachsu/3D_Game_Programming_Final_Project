@@ -144,7 +144,7 @@ namespace Game.Characters.Fx
         private void Play(AudioClip clip, float volume, float pitch = 1f)
         {
             _audio.pitch = pitch;
-            _audio.PlayOneShot(clip, volume * _volume);
+            _audio.PlayOneShot(clip, volume * _volume * Game.UI.GameSettings.SfxVolume);
         }
 
         // 一次性的粒子：播完自己刪掉

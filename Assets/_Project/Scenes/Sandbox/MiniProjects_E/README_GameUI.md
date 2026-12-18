@@ -31,3 +31,9 @@ Regenerate it from the Unity menu **Game > Build Game UI Demo Scene** (`GameUiDe
 **New (written for this mini project):** `GameHud`, `TimerBar`, `RescueListPanel`, `MinimapView`, `IGameStatus`, `GameHudBuilder`, `GameUiDemoSceneBuilder`, `DemoRescueNpc`, `GameUiDemoDriver`.
 
 **Reused:** `GameEvents`, `IRescueTarget`, `NpcType`, `RescueState` (Core interfaces); Player prefab, `PlayerMotor`, `ThirdPersonCameraInput` and the *Setup Third Person Camera* tool (mini project 4.A.2); Unity built-in UI sprites and TextMeshPro.
+
+## Update — Score card & skill status
+
+- `ScoreHud` is restyled as a card (coin badge, animated score, treasure progress bar, popup, tally card). It is driven by `ScoreManager` / `GameEvents.ScoreChanged`, `TreasureCollected`, `LevelScoreTallied`.
+- `SkillStatusHud` (bottom centre): Sprint, Jump, Terrain (speed boost / slow zones) and Following (NPCs following the player) slots, read from `PlayerMotor` and `IRescueTarget`. Added at runtime by `GameHud`.
+- Shared code-only UI helpers: `RuntimeUi`.
