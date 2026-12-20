@@ -23,9 +23,9 @@ namespace Game.Characters
         [Serializable]
         public class Settings
         {
-            [Tooltip("玩家在幾公尺內，而且小孩在鏡頭畫面裡，才算有在注意他")] public float AttentionRange = 6f;
-            [Tooltip("沒被注意多久之後分心 (秒，最短)")] public float DistractAfterMin = 4f;
-            [Tooltip("沒被注意多久之後分心 (秒，最長)，每次在兩者之間隨機")] public float DistractAfterMax = 8f;
+            [Tooltip("玩家在幾公尺內，而且小孩在鏡頭畫面裡，才算有在注意他")] public float AttentionRange = 2.5f;
+            [Tooltip("沒被注意多久之後分心 (秒，最短)")] public float DistractAfterMin = 2f;
+            [Tooltip("沒被注意多久之後分心 (秒，最長)，每次在兩者之間隨機")] public float DistractAfterMax = 5f;
             [Tooltip("分心時先停下來看玩具幾秒")] public float DistractedPause = 1.2f;
             [Tooltip("跑去玩具的速度")] public float RunSpeed = 5f;
             [Tooltip("被找回後追上玩家的速度")] public float ReturnSpeed = 4.5f;
