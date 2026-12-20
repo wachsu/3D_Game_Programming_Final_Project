@@ -69,6 +69,7 @@ namespace Game.Characters
         private Transform _restroom;         // 要走進去的廁所觸發區
         private string _labelText = "";
         private Color _labelColor = Color.white;
+        private int _escortingLayer;         // 護送 NPC 時的 layer 編號，-1 = 沒建
 
         /// <summary>任何護送 NPC 換狀態時觸發 (NPC, 新狀態名稱)，給 UI (NPC Status) 用。</summary>
         public static event Action<EscortFollower, string> StateChanged;
@@ -97,6 +98,9 @@ namespace Game.Characters
         private void Awake()
         {
             _follower = GetComponent<PathFollower>();
+            _escortingLayer = LayerMask.NameToLayer("EscortingNPC");
+            if (_escortingLayer == -1)
+                Debug.LogWarning($"[EscortFollower] {name} 找不到 EscortingNPC layer", this);
             if (_label == null)
                 _label = GetComponentInChildren<TMP_Text>();
             if (_grid == null)
@@ -198,7 +202,12 @@ namespace Game.Characters
             return kb != null && kb.eKey.wasPressedThisFrame;
         }
 
-        internal void RaiseRescueStarted() => GameEvents.RaiseRescueStarted(this);
+        internal void RaiseRescueStarted()
+        {
+            if (_escortingLayer != -1)
+                gameObject.layer = _escortingLayer;
+            GameEvents.RaiseRescueStarted(this);
+        }
         internal void RaiseRescueCompleted() => GameEvents.RaiseRescueCompleted(this);
 
         internal void SetSpeed(float speed) => _follower.WalkSpeed = speed;
