@@ -15,4 +15,13 @@ MonoBehaviour:
   Entries:
   - Prefab: {fileID: 962471868445536843, guid: 6d0c2662b42314ddf9c2c4d30af20959, type: 3}
     Position: {x: -2.47, y: 10, z: -0.31}
-    Yaw: 90
+    Yaw: -103
+  - Prefab: {fileID: 5401755097945933556, guid: ec82a296fb5ca4c889ba70f0511f3ea4, type: 3}
+    Position: {x: 26.727386, y: 10, z: -4.9661174}
+    Yaw: 134
+  - Prefab: {fileID: 299969849356270485, guid: 9e2d273c3a80a4b23a6bad64506433b6, type: 3}
+    Position: {x: 8.202095, y: 10.154796, z: -5.25678}
+    Yaw: -15
+  - Prefab: {fileID: 3079395780740848901, guid: c7566ffd83dc7461190eb23c5e8e16a8, type: 3}
+    Position: {x: 8.09078, y: 10, z: 9.181881}
+    Yaw: 180
