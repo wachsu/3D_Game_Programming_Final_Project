@@ -87522,7 +87522,7 @@ GameObject:
   - component: {fileID: 3200000164}
   - component: {fileID: 3200000163}
   - component: {fileID: 3200000162}
-  m_Layer: 8
+  m_Layer: 9
   m_Name: High Door - Below Threshold
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -88418,7 +88418,7 @@ GameObject:
   - component: {fileID: 3200000204}
   - component: {fileID: 3200000203}
   - component: {fileID: 3200000202}
-  m_Layer: 8
+  m_Layer: 9
   m_Name: High Door - Below Threshold
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -89842,7 +89842,7 @@ GameObject:
   - component: {fileID: 3200000274}
   - component: {fileID: 3200000273}
   - component: {fileID: 3200000272}
-  m_Layer: 8
+  m_Layer: 9
   m_Name: High Door - Below Threshold
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -91603,7 +91603,7 @@ GameObject:
   - component: {fileID: 3200000359}
   - component: {fileID: 3200000358}
   - component: {fileID: 3200000357}
-  m_Layer: 8
+  m_Layer: 9
   m_Name: High Door - Below Threshold
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -93475,7 +93475,7 @@ GameObject:
   - component: {fileID: 3200000449}
   - component: {fileID: 3200000448}
   - component: {fileID: 3200000447}
-  m_Layer: 8
+  m_Layer: 9
   m_Name: High Door - Below Threshold
   m_TagString: Untagged
   m_Icon: {fileID: 0}
