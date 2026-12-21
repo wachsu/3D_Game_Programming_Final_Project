@@ -43,3 +43,10 @@ The scene can be regenerated from the Unity menu **Game > Build Main Menu Scene*
 
 - `_gameSceneName` in `MainMenuController` is `Main`. That scene is created later, when the game is integrated; until then Start shows a toast after the story.
 - The UI is in English because the default TextMeshPro font has no CJK glyphs.
+
+## 7. Update — Menu ⇄ Game integration & audio settings
+
+- `E_MainMenu_Demo` is now **build index 0**, so a build starts at the menu; Start / Continue load `Main`.
+- **Settings** now has Master volume, **Music volume**, **SFX volume**, Mute, Fullscreen (`GameSettings`, `SettingsPanel`). The music / SFX rows are cloned from the master row at runtime, so no scene rebuild is needed.
+- `MusicPlayer` (auto-created, persists across scenes) plays a synthesised BGM loop and follows the Music slider. All sound-effect call sites multiply by `GameSettings.SfxVolume`.
+- In game, **Esc / P** opens the **Pause menu** (`PauseMenu`): Resume, Settings (same sliders), Save, Load, Main Menu. `GameManager` has a new `Paused` state (Playing ⇄ Paused, `GameEvents.GamePaused`).

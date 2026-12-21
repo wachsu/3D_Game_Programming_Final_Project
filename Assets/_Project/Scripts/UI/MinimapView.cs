@@ -18,10 +18,10 @@ namespace Game.UI
         [SerializeField] private Sprite _dotSprite;
 
         [Header("Camera")]
-        [SerializeField] private float _orthoSize = 18f;          // 半徑（公尺）
+        [SerializeField] private float _orthoSize = 14f;          // 半徑（公尺）
         [SerializeField] private float _cameraHeight = 25f;       // 攝影機在玩家上方多高
         [SerializeField] private float _farClip = 32f;            // 越小越不會看到上層樓
-        [SerializeField] private int _textureSize = 256;
+        [SerializeField] private int _textureSize = 512;
 
         [Header("Markers")]
         [SerializeField] private float _npcMarkerSize = 16f;
@@ -37,7 +37,7 @@ namespace Game.UI
 
         private void Awake()
         {
-            _texture = new RenderTexture(_textureSize, _textureSize, 16) { name = "MinimapRT" };
+            _texture = new RenderTexture(_textureSize, _textureSize, 16) { name = "MinimapRT", antiAliasing = 4, filterMode = FilterMode.Bilinear };
             _mapImage.texture = _texture;
 
             var camGo = new GameObject("MinimapCamera");
@@ -52,7 +52,49 @@ namespace Game.UI
             _camera.cullingMask = ~(1 << LayerMask.NameToLayer("UI"));
             camGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
 
+            Restyle();
             CreatePlayerMarker();
+        }
+
+        // Smooth circular frame: dark disc + shadow behind, crisp gold ring over the mask edge, compass N, soft vignette.
+        private void Restyle()
+        {
+            var baseImg = GetComponent<Image>();
+            if (baseImg != null)
+            {
+                baseImg.sprite = RuntimeUi.CircleHi;
+                baseImg.color = new Color(0.04f, 0.06f, 0.1f, 1f);
+                var sh = gameObject.AddComponent<Shadow>();
+                sh.effectColor = new Color(0f, 0f, 0f, 0.55f);
+                sh.effectDistance = new Vector2(0f, -6f);
+            }
+
+            var mask = _mapImage.transform.parent != null ? _mapImage.transform.parent.GetComponent<Mask>() : null;
+            if (mask != null)
+            {
+                var maskImg = mask.GetComponent<Image>();
+                if (maskImg != null) maskImg.sprite = RuntimeUi.CircleHi;
+            }
+
+            _mapImage.color = new Color(0.92f, 0.95f, 1f, 1f);
+            var maskRt = (RectTransform)_mapImage.transform.parent;
+
+            // vignette: ring-shaped fade near the edge, inside the mask
+            var vig = RuntimeUi.Box("Vignette", maskRt, new Color(0f, 0.02f, 0.06f, 0.0f), false);
+            vig.sprite = RuntimeUi.RingOutline;
+            vig.color = new Color(0f, 0.02f, 0.06f, 0.55f);
+            RuntimeUi.Stretch(vig.rectTransform, -4f);
+            vig.transform.SetSiblingIndex(1);   // under the markers
+
+            var frame = RuntimeUi.Box("Frame", transform, new Color(1f, 0.76f, 0.25f), false);
+            frame.sprite = RuntimeUi.RingOutline;
+            RuntimeUi.Stretch(frame.rectTransform);
+
+            var north = RuntimeUi.Box("NorthBadge", transform, new Color(0.04f, 0.06f, 0.1f, 0.95f));
+            north.sprite = RuntimeUi.Circle; north.type = Image.Type.Simple;
+            RuntimeUi.Anchor(north.rectTransform, new Vector2(0.5f, 1f), new Vector2(0f, -2f), new Vector2(34f, 34f), new Vector2(0.5f, 0.5f));
+            var n = RuntimeUi.Label("N", north.transform, "N", 22, new Color(1f, 0.76f, 0.25f), TMPro.TextAlignmentOptions.Center, TMPro.FontStyles.Bold);
+            RuntimeUi.Stretch(n.rectTransform);
         }
 
         private void OnDestroy()

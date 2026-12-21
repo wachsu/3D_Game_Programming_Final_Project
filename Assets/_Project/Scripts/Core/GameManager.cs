@@ -6,7 +6,7 @@ using UnityEngine.SceneManagement;
 
 namespace Game.Core
 {
-    public enum GameState { Loading, Playing, LevelCleared, Won, Lost }
+    public enum GameState { Loading, Playing, Paused, LevelCleared, Won, Lost }
 
     /// <summary>
     /// 導演：additive 載入關卡 scene、把玩家傳到出生點、統計救援人數、計時、判斷勝敗。
@@ -62,7 +62,11 @@ namespace Game.Core
                 return;
             }
             Instance = this;
+            Time.timeScale = 1f;
             if (GetComponent<ScoreManager>() == null) gameObject.AddComponent<ScoreManager>();
+            if (GetComponent<PlayerInventory>() == null) gameObject.AddComponent<PlayerInventory>();
+            if (GetComponent<PlayerProgress>() == null) gameObject.AddComponent<PlayerProgress>();
+            if (GetComponent<Game.UI.PauseMenu>() == null) gameObject.AddComponent<Game.UI.PauseMenu>();
             _player = _playerMotorBehaviour as IPlayerMotor;
             if (_player == null)
                 Debug.LogError("[GameManager] Player Motor Behaviour 沒有指定，或沒有實作 IPlayerMotor。", this);
@@ -70,7 +74,11 @@ namespace Game.Core
 
         private void OnEnable() => GameEvents.RescueCompleted += OnRescueCompleted;
         private void OnDisable() => GameEvents.RescueCompleted -= OnRescueCompleted;
-        private void OnDestroy() { if (Instance == this) Instance = null; }
+        private void OnDestroy()
+        {
+            if (Instance == this) Instance = null;
+            Time.timeScale = 1f;
+        }
 
         private void Start()
         {
@@ -118,6 +126,26 @@ namespace Game.Core
             }
         }
 
+        /// <summary>Playing → Paused：凍結時間與計時。</summary>
+        public bool Pause()
+        {
+            if (State != GameState.Playing) return false;
+            State = GameState.Paused;
+            Time.timeScale = 0f;
+            GameEvents.RaiseGamePaused(true);
+            return true;
+        }
+
+        /// <summary>Paused → Playing。</summary>
+        public bool Resume()
+        {
+            if (State != GameState.Paused) return false;
+            Time.timeScale = 1f;
+            State = GameState.Playing;
+            GameEvents.RaiseGamePaused(false);
+            return true;
+        }
+
         public void AddTime(float seconds)
         {
             if (State != GameState.Playing || !HasTimeLimit || seconds <= 0f) return;
@@ -127,6 +155,7 @@ namespace Game.Core
         public void Restart()
         {
             if (State == GameState.Loading) return;
+            Time.timeScale = 1f;
             StartCoroutine(LoadLevelRoutine(1));
         }
 
@@ -135,7 +164,7 @@ namespace Game.Core
         /// <summary>把目前進度寫入 save.json（只在 Playing 狀態可存）。</summary>
         public bool SaveGame(bool silent = false)
         {
-            if (State != GameState.Playing) return false;
+            if (State != GameState.Playing && State != GameState.Paused) return false;
 
             var data = new SaveData
             {
@@ -167,6 +196,7 @@ namespace Game.Core
         public bool LoadSavedGame()
         {
             if (State == GameState.Loading) return false;
+            Time.timeScale = 1f;
             if (!SaveSystem.TryRead(out var data))
             {
                 SaveLoadMessage?.Invoke("沒有可讀取的存檔");

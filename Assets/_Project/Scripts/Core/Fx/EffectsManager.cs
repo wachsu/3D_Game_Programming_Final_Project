@@ -52,14 +52,14 @@ namespace Game.Core.Fx
         public void PlayRestroomFound(Vector3 position)
         {
             ParticleFactory.CreateFlash(position + Vector3.up * _flashHeightOffset, _particleMaterial).Play();
-            AudioSource.PlayClipAtPoint(_doorOpenClip, position, _volume);
+            AudioSource.PlayClipAtPoint(_doorOpenClip, position, _volume * Game.UI.GameSettings.SfxVolume);
             StartCoroutine(DelayedChime(position));
         }
 
         private IEnumerator DelayedChime(Vector3 position)
         {
             yield return new WaitForSeconds(_chimeDelay);
-            AudioSource.PlayClipAtPoint(_chimeClip, position, _volume);
+            AudioSource.PlayClipAtPoint(_chimeClip, position, _volume * Game.UI.GameSettings.SfxVolume);
         }
     }
 }

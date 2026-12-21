@@ -28,6 +28,8 @@ namespace Game.UI
         private void Awake()
         {
             if (GetComponent<ScoreHud>() == null) gameObject.AddComponent<ScoreHud>();
+            if (GetComponent<InventoryHud>() == null) gameObject.AddComponent<InventoryHud>();
+            if (GetComponent<SkillPanel>() == null) gameObject.AddComponent<SkillPanel>();
         }
 
         private void OnEnable()

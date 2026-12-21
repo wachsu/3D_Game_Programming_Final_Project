@@ -12,6 +12,9 @@ namespace Game.Core
         [SerializeField] private int _pointsPerRescue = 100;
         [SerializeField] private int _timeBonusPerSecond = 10;
 
+        /// <summary>救援得分倍率（技能 Bounty Hunter 設定）。</summary>
+        public float RescueMultiplier { get; set; } = 1f;
+
         public int BankedScore { get; private set; }
         public int TotalScore => BankedScore + (_levelTallied ? 0 : LiveLevelScore);
         public int TreasuresFound => _collected.Count;
@@ -25,7 +28,8 @@ namespace Game.Core
         private bool _silent = true;
 
         private GameManager Gm => GameManager.Instance;
-        private int LiveLevelScore => (Gm != null ? Gm.RescuedCount : 0) * _pointsPerRescue + _treasurePoints;
+        private int RescuePts(int rescued) => Mathf.RoundToInt(rescued * _pointsPerRescue * RescueMultiplier);
+        private int LiveLevelScore => RescuePts(Gm != null ? Gm.RescuedCount : 0) + _treasurePoints;
 
         private void Awake()
         {
@@ -91,7 +95,7 @@ namespace Game.Core
             {
                 Level = level,
                 Rescued = rescued,
-                RescuePoints = rescued * _pointsPerRescue,
+                RescuePoints = RescuePts(rescued),
                 TreasuresFound = _collected.Count,
                 TreasuresTotal = TreasuresTotal,
                 TreasurePoints = _treasurePoints,

@@ -76,7 +76,7 @@ namespace Game.Level
         {
             ParticleFactory.CreateFlash(pos).Play();
             if (_pickupClip == null) _pickupClip = ProceduralAudio.Pickup();
-            AudioSource.PlayClipAtPoint(_pickupClip, pos, _volume);
+            AudioSource.PlayClipAtPoint(_pickupClip, pos, _volume * Game.UI.GameSettings.SfxVolume);
             if (_collectFxPrefab != null) Instantiate(_collectFxPrefab, pos, Quaternion.identity);
         }
 
