@@ -23,9 +23,9 @@ namespace Game.UI
             _back = MakeTone("back", 440f, 0.12f, 0.4f, 330f);
         }
 
-        public void PlayHover() => _source.PlayOneShot(_hover);
-        public void PlayClick() => _source.PlayOneShot(_click);
-        public void PlayBack() => _source.PlayOneShot(_back);
+        public void PlayHover() => _source.PlayOneShot(_hover, GameSettings.SfxVolume);
+        public void PlayClick() => _source.PlayOneShot(_click, GameSettings.SfxVolume);
+        public void PlayBack() => _source.PlayOneShot(_back, GameSettings.SfxVolume);
 
         private static AudioClip MakeTone(string clipName, float startHz, float length, float volume, float endHz = -1f)
         {

@@ -29,7 +29,8 @@ public class CameraFollow : MonoBehaviour
 
     void Update()
     {
-        if (Keyboard.current.escapeKey.wasPressedThisFrame)
+        // 正式遊戲（有 GameManager）時 Esc 交給暫停選單處理；單獨的 Demo 場景才直接離開。
+        if (Game.Core.GameManager.Instance == null && Keyboard.current.escapeKey.wasPressedThisFrame)
         {
 #if UNITY_EDITOR
             UnityEditor.EditorApplication.isPlaying = false;
@@ -42,8 +43,8 @@ public class CameraFollow : MonoBehaviour
 
     void LateUpdate()
     {
-        if (player == null || Mouse.current == null)
-            return;
+        if (player == null || Mouse.current == null || Time.timeScale == 0f)
+            return;   // 暫停時不轉動鏡頭
 
         if (Keyboard.current.cKey.wasPressedThisFrame)
         {

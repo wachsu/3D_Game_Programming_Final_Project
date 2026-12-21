@@ -38402,8 +38402,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.NpcSpawner
   _list: {fileID: 11400000, guid: 51e863226ab3845b5892d83789b49c8c, type: 2}
-  _followDistance: 1.2
-  _followStagger: 0.8
+  _followDistance: 0.5
 --- !u!4 &992705907
 Transform:
   m_ObjectHideFlags: 0
@@ -87522,7 +87521,7 @@ GameObject:
   - component: {fileID: 3200000164}
   - component: {fileID: 3200000163}
   - component: {fileID: 3200000162}
-  m_Layer: 8
+  m_Layer: 9
   m_Name: High Door - Below Threshold
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -88418,7 +88417,7 @@ GameObject:
   - component: {fileID: 3200000204}
   - component: {fileID: 3200000203}
   - component: {fileID: 3200000202}
-  m_Layer: 8
+  m_Layer: 9
   m_Name: High Door - Below Threshold
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -89842,7 +89841,7 @@ GameObject:
   - component: {fileID: 3200000274}
   - component: {fileID: 3200000273}
   - component: {fileID: 3200000272}
-  m_Layer: 8
+  m_Layer: 9
   m_Name: High Door - Below Threshold
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -91603,7 +91602,7 @@ GameObject:
   - component: {fileID: 3200000359}
   - component: {fileID: 3200000358}
   - component: {fileID: 3200000357}
-  m_Layer: 8
+  m_Layer: 9
   m_Name: High Door - Below Threshold
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -93475,7 +93474,7 @@ GameObject:
   - component: {fileID: 3200000449}
   - component: {fileID: 3200000448}
   - component: {fileID: 3200000447}
-  m_Layer: 8
+  m_Layer: 9
   m_Name: High Door - Below Threshold
   m_TagString: Untagged
   m_Icon: {fileID: 0}

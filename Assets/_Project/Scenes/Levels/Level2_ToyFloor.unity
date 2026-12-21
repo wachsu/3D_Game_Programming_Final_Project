@@ -24760,7 +24760,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.NpcSpawner
   _list: {fileID: 11400000, guid: 3f3dd019189ae46dc9584e5188431c5b, type: 2}
-  _followDistance: 1.2
+  _followDistance: 0.5
   _followStagger: 0.8
 --- !u!4 &992705907
 Transform:

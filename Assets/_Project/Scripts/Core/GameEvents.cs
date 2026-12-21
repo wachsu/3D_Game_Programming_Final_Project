@@ -24,6 +24,7 @@ namespace Game.Core
         public static event Action<int> LevelStarted;
         public static event Action<int> LevelCleared;        // levelIndex 1-3
         public static event Action GameWon, GameLost;
+        public static event Action<bool> GamePaused;         // true = paused
         public static event Action<string, int, Vector3> TreasureCollected;
         public static event Action<int, int> ScoreChanged;
         public static event Action<LevelScoreBreakdown> LevelScoreTallied;
@@ -36,6 +37,7 @@ namespace Game.Core
         public static void RaiseLevelCleared(int level) => LevelCleared?.Invoke(level);
         public static void RaiseGameWon() => GameWon?.Invoke();
         public static void RaiseGameLost() => GameLost?.Invoke();
+        public static void RaiseGamePaused(bool paused) => GamePaused?.Invoke(paused);
 
         public static void RaiseTreasureCollected(string id, int points, Vector3 pos) => TreasureCollected?.Invoke(id, points, pos);
         public static void RaiseScoreChanged(int total, int delta) => ScoreChanged?.Invoke(total, delta);

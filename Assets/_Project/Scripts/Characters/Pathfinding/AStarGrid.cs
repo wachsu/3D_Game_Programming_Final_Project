@@ -16,6 +16,12 @@ namespace Game.Characters.Pathfinding
         [SerializeField, Tooltip("比這個高度矮的東西 (地毯、跑道) 不算障礙物。0 = 從地面開始檢查")]
         private float _stepHeight = 0f;
 
+        [Header("Floor Height")]
+        [SerializeField, Tooltip("地板的 layer (墊高的平台、斜坡、影廳階梯)。每格先往下找這些東西，從找到的高度開始檢查障礙物。空白 = 用 Floor layer")]
+        private LayerMask _floorMask;
+        [SerializeField, Tooltip("從網格高度往上多少公尺開始往下找地板，要比這關最高的平台還高")]
+        private float _floorScanHeight = 3f;
+
         private GridNode[,] _nodes;
         private int _countX, _countZ;
         public float NodeSize => _nodeSize;   // 讓其他腳本讀得到格子大小 (只能讀，不能改)
@@ -38,6 +44,9 @@ namespace Game.Characters.Pathfinding
             // 地板左下角的世界座標
             Vector3 bottomLeft = transform.position - new Vector3(_worldSize.x / 2f, 0f, _worldSize.y / 2f);
 
+            // 沒設定 Floor Mask 時用 Floor layer (三關都是)
+            int floorMask = _floorMask.value != 0 ? _floorMask.value : LayerMask.GetMask("Floor");
+
             int blockedCount = 0;   // 統計有幾格不能走，用來檢查結果
             for (int x = 0; x < _countX; x++)
             {
@@ -46,8 +55,12 @@ namespace Game.Characters.Pathfinding
                     // 這格中心點 = 左下角 + 編號 * 格子大小 + 半格
                     Vector3 center = bottomLeft + new Vector3(x * _nodeSize + _nodeSize / 2f, 0f, z * _nodeSize + _nodeSize / 2f);
 
+                    // 這格的地板不一定在網格的高度 (例如影廳後排、斜坡)：從上面往下打射線找地板
+                    // 找不到就維持網格的高度
+                    center.y = FloorHeight(center, floorMask);
+
                     // 計算角色形狀膠囊的大小 (半徑 _agentRadius、高 1.7 m) 會不會碰到障礙物，會碰到: blocked = true
-                    // 膠囊底部從 _stepHeight 開始，比它矮的東西可以跨過去；觸發區 (Trigger) 不算障礙物
+                    // 膠囊底部從地板往上 _stepHeight 開始，比它矮的東西可以跨過去；觸發區 (Trigger) 不算障礙物
                     Vector3 bottom = center + Vector3.up * (_stepHeight + _agentRadius);
                     Vector3 top = center + Vector3.up * Mathf.Max(1.7f - _agentRadius, _stepHeight + _agentRadius);
                     bool blocked = Physics.CheckCapsule(bottom, top, _agentRadius, _obstacleMask, QueryTriggerInteraction.Ignore);
@@ -60,6 +73,17 @@ namespace Game.Characters.Pathfinding
             }
 
             Debug.Log($"[AStarGrid] 網格大小 {_countX} x {_countZ}，不能走的格子 {blockedCount} 格");
+        }
+
+        // 從 point 正上方 _floorScanHeight 公尺往下找地板，回傳地板的高度
+        // 只看 floorMask，牆壁、天花板、欄杆都不會擋到射線
+        private float FloorHeight(Vector3 point, int floorMask)
+        {
+            Vector3 origin = point + Vector3.up * _floorScanHeight;
+            float maxDistance = _floorScanHeight + 1f;   // 多往下 1 m，地板比網格稍微低一點也找得到
+            if (Physics.Raycast(origin, Vector3.down, out RaycastHit hit, maxDistance, floorMask, QueryTriggerInteraction.Ignore))
+                return hit.point.y;
+            return point.y;
         }
 
         // 世界座標 -> 所在的格子

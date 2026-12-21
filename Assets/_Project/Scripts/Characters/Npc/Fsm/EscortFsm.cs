@@ -56,15 +56,29 @@ namespace Game.Characters
         protected static readonly Color Yellow = new Color(1f, 0.9f, 0.3f);
         protected static readonly Color Green = new Color(0.4f, 1f, 0.5f);
 
-        /// <summary>Waiting：玩家靠近顯示提示，按 E 回傳 true (並送出 RescueStarted)。</summary>
+        /// <summary>
+        /// Waiting：焦點 NPC 才顯示提示
+        /// 按 E 回傳 true (並送出 RescueStarted)。
+        /// </summary>
         protected bool WaitForInteract(string prompt)
         {
-            if (Npc.DistanceToPlayer > Npc.InteractRange)
+            // 1. 不是焦點 (不在範圍內，或旁邊有更近的 NPC)：什麼都不顯示
+            if (!Npc.IsFocused)
             {
                 Npc.SetLabel("", White);
                 return false;
             }
+
             Npc.FacePlayer();
+
+            // 2. 是焦點，但名額滿了，NPC 不回應
+            if (!Npc.CanStartEscort)
+            {
+                Npc.SetLabel("", White);
+                return false;
+            }
+
+            // 3. 是焦點，名額也有空：顯示 [E] 提示，按 E 就接受
             Npc.SetLabel(prompt, White);
             if (!Npc.InteractPressed())
                 return false;

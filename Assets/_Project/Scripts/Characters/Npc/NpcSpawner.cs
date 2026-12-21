@@ -9,16 +9,14 @@ namespace Game.Characters
     /// - 生成在這個物件底下：換關時新舊關卡會同時存在，NPC 一定要屬於這一關的 scene，
     ///   GameManager 才數得到，NPC 也才會抓到這一關的 A* 網格。
     /// - 名字依清單順序固定 (例如 "00_Adult_Male_01")，存檔用的 Id 才不會每次不同。
+    /// - 統一設定護送 NPC 的基準跟隨距離；同時帶兩個人時的錯開距離由 EscortFollower 處理。
     /// </summary>
     public class NpcSpawner : MonoBehaviour
     {
         [SerializeField] private NpcSpawnList _list;
 
-        [Header("Follow distance")]
-        [SerializeField, Tooltip("第一個護送 NPC 跟玩家保持的距離 (公尺)。會蓋過 prefab 裡的設定，所有 NPC 統一在這裡調")]
-        private float _followDistance = 1.2f;
-        [SerializeField, Tooltip("之後每個護送 NPC 再往後錯開幾公尺，同時帶好幾個人時才不會擠在一起")]
-        private float _followStagger = 0.8f;
+        [SerializeField, Tooltip("第一個被護送的人跟玩家保持的距離 (公尺)。整關統一在這裡調；第 2 個人的錯開距離在 EscortFollower 的 Follow Stagger (0.5)")]
+        private float _followDistance = 0.5f;
 
         public NpcSpawnList List => _list;
 
@@ -30,7 +28,6 @@ namespace Game.Characters
                 return;
             }
 
-            int escortIndex = 0;
             for (int i = 0; i < _list.Entries.Count; i++)
             {
                 NpcSpawnList.Entry entry = _list.Entries[i];
@@ -41,11 +38,8 @@ namespace Game.Characters
                 npc.name = $"{i:00}_{entry.Prefab.name}";
 
                 EscortFollower follower = npc.GetComponent<EscortFollower>();
-                if (follower != null)
-                {
-                    follower.SetFollowDistance(_followDistance + escortIndex * _followStagger);
-                    escortIndex++;
-                }
+                if (follower != null)                   // 清單裡也可能放不是護送 NPC 的東西
+                    follower.SetBaseFollowDistance(_followDistance);
             }
         }
 

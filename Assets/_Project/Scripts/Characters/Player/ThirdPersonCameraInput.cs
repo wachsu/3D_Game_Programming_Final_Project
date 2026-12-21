@@ -35,6 +35,10 @@ namespace Game.Characters
             if (mouse == null)
                 return;
 
+            // 暫停時（Time.timeScale = 0）不鎖游標、不轉鏡頭，讓選單可以點擊
+            if (Time.timeScale == 0f)
+                return;
+
             UpdateCursorLock(mouse);
             if (Cursor.lockState != CursorLockMode.Locked)
                 return;
