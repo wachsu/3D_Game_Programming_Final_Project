@@ -8,6 +8,7 @@ namespace Game.Characters
     /// 玩家移動（mini project 4.A.2）：WASD 依攝影機方向移動、Shift 跑步、R 跳躍，
     /// 並把實際水平速度傳給 Animator 的 Speed 參數切換 Idle / Walk / Run。
     /// 實作 IPlayerMotor，供傳送門、加速地板等元件呼叫。
+    /// 有 PlayerAbilities 時，跑和跳要先解鎖 (各關技能)；沒有就都可以用。
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerMotor : MonoBehaviour, IPlayerMotor
@@ -32,6 +33,7 @@ namespace Game.Characters
         private static readonly int SpeedParam = Animator.StringToHash("Speed");
 
         private CharacterController _controller;
+        private PlayerAbilities _abilities;   // 可以沒有：沒有就當作什麼都會 (舊的測試場景)
         private InputAction _moveAction, _runAction, _jumpAction;
         private Vector3 _horizontalVelocity;
         private float _verticalVelocity;
@@ -45,6 +47,7 @@ namespace Game.Characters
         private void Awake()
         {
             _controller = GetComponent<CharacterController>();
+            _abilities = GetComponent<PlayerAbilities>();
             if (_animator == null)
                 _animator = GetComponentInChildren<Animator>();
             if (_cameraTransform == null && Camera.main != null)
@@ -95,7 +98,8 @@ namespace Game.Characters
             right.y = 0f;
             Vector3 moveDir = forward.normalized * input.y + right.normalized * input.x;
 
-            float targetSpeed = (_runAction.IsPressed() ? _runSpeed : _walkSpeed) * _speedMultiplier;
+            bool running = _runAction.IsPressed() && CanRun;
+            float targetSpeed = (running ? _runSpeed : _walkSpeed) * _speedMultiplier;
             _horizontalVelocity = Vector3.MoveTowards(_horizontalVelocity, moveDir * targetSpeed, _acceleration * dt);
 
             if (moveDir.sqrMagnitude > 0.001f)
@@ -108,7 +112,7 @@ namespace Game.Characters
             bool grounded = _controller.isGrounded;
             if (grounded && _verticalVelocity < 0f)
                 _verticalVelocity = -2f;   // 保持貼地
-            if (grounded && _jumpAction.WasPressedThisFrame())
+            if (grounded && CanJump && _jumpAction.WasPressedThisFrame())
                 Jump(_jumpHeight);
             _verticalVelocity += _gravity * dt;
 
@@ -141,6 +145,10 @@ namespace Game.Characters
             GUI.Box(new Rect(10, 10, 360, 110), GUIContent.none);
             GUI.Label(new Rect(18, 14, 350, 105), text);
         }
+
+        // 技能限制只管玩家自己按鍵；彈跳床等外部呼叫 Jump(height) 不受影響
+        private bool CanRun => _abilities == null || _abilities.CanRun;
+        private bool CanJump => _abilities == null || _abilities.CanJump;
 
         private void UpdateSpeedMultiplier(float dt)
         {
