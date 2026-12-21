@@ -36,7 +36,7 @@ namespace Game.Characters
         [Header("Follow")]
         [SerializeField] private float _walkSpeed = 1.2f;         // 老人 1.2、大人約 3、小孩約 3.5 (玩家約 4~6 m/s) 
         [SerializeField] private float _resumeDistance = 2.0f;    // 停下後玩家超過這距離才再走 (比 follow 大，才不會一直走走停停)
-        [SerializeField] private float _followStagger = 0.8f;     // 同時帶好幾個人時，第 2 個人再往後錯開幾公尺
+        [SerializeField] private float _followStagger = 0.5f;     // 同時帶好幾個人時，第 2 個人再往後錯開幾公尺
         [SerializeField] private float _repathInterval = 0.5f;    // 每隔幾秒重新找路
         [SerializeField] private float _repathMoveDistance = 1f;  // 玩家移動超過幾公尺也立刻重新找路
         [SerializeField] private bool _logPath = false;           // PathFollower 每次找路要不要印 Console
@@ -114,8 +114,8 @@ namespace Game.Characters
         // EscortFollower 用：統一設定跟隨距離 (多個 NPC 時每個人錯開一點，才不會擠在同一個位置)
         private void SetFollowDistance(float follow)
         {
-            _followDistance = Mathf.Max(0.8f, follow);   // 玩家和 NPC 的碰撞體半徑加起來約 0.6 m，再近會撞到
-            _resumeDistance = _followDistance + 0.8f;
+            _followDistance = Mathf.Max(0f, follow);   // 護送中的 NPC 不會跟玩家碰撞 (EscortingNPC layer)，可以靠很近
+            _resumeDistance = _followDistance + 0.7f;
             _comeBackDistance = Mathf.Max(_comeBackDistance, _resumeDistance);
             _tooFarDistance = Mathf.Max(_tooFarDistance, _comeBackDistance + 1f);
         }

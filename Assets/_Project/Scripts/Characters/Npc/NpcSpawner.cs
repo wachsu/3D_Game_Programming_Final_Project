@@ -15,8 +15,8 @@ namespace Game.Characters
     {
         [SerializeField] private NpcSpawnList _list;
 
-        [SerializeField, Tooltip("第一個被護送的人跟玩家保持的距離 (公尺)。整關統一在這裡調；第 2 個人的錯開距離在 EscortFollower 的 Follow Stagger")]
-        private float _followDistance = 1.2f;
+        [SerializeField, Tooltip("第一個被護送的人跟玩家保持的距離 (公尺)。整關統一在這裡調；第 2 個人的錯開距離在 EscortFollower 的 Follow Stagger (0.5)")]
+        private float _followDistance = 0.5f;
 
         public NpcSpawnList List => _list;
 
