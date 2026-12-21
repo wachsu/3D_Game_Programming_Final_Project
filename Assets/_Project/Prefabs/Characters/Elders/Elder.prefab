@@ -285,7 +285,7 @@ MonoBehaviour:
   _label: {fileID: 0}
   _interactAction: {fileID: 0}
   _interactRange: 2.5
-  _walkSpeed: 1.2
+  _walkSpeed: 2.5
   _followDistance: 1.8
   _resumeDistance: 2.6
   _repathInterval: 0.5
