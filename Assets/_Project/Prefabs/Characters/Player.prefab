@@ -54,13 +54,13 @@ CharacterController:
   m_ProvidesContacts: 0
   m_Enabled: 1
   serializedVersion: 3
-  m_Height: 1.7
+  m_Height: 1.87
   m_Radius: 0.3
   m_SlopeLimit: 45
   m_StepOffset: 0.3
   m_SkinWidth: 0.08
   m_MinMoveDistance: 0.001
-  m_Center: {x: 0, y: 0.85, z: 0}
+  m_Center: {x: 0, y: 0.935, z: 0}
 --- !u!114 &1192236396080539197
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -109,13 +109,24 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9395b4c0dd12e4e838c3437d2d39847b, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.PlayerFlashlight
-  _light: {fileID: 0}
   _toggleKey: <Keyboard>/q
-  _localPosition: {x: 0, y: 1.3, z: 0.3}
+  _poseClipName: Man_Run
+  _poseTime: 0.25
+  _shoulderBone: Shoulder.R
+  _blendSpeed: 6
+  _palmBone: Palm.R
+  _fingersBone: Fingers.R
+  _thumbBone: Thumb2.R
+  _gripLerp: 0.6
+  _thumbLerp: 0.5
+  _gripOffset: {x: -0.01, y: 0, z: 0}
+  _aimPitch: 8
+  _bodyColor: {r: 0.15, g: 0.15, b: 0.17, a: 1}
+  _headColor: {r: 0.55, g: 0.55, b: 0.58, a: 1}
   _range: 15
   _spotAngle: 50
   _intensity: 5
-  _color: {r: 1, g: 0.95, b: 0.8, a: 1}
+  _lightColor: {r: 1, g: 0.95, b: 0.8, a: 1}
 --- !u!1001 &4552210719878371280
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -127,6 +138,18 @@ PrefabInstance:
     - target: {fileID: -9218226016085525804, guid: 34578d0b8255547ae88fa22d198fedec, type: 3}
       propertyPath: m_Layer
       value: 6
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 34578d0b8255547ae88fa22d198fedec, type: 3}
+      propertyPath: m_LocalScale.x
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 34578d0b8255547ae88fa22d198fedec, type: 3}
+      propertyPath: m_LocalScale.y
+      value: 1.1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: 34578d0b8255547ae88fa22d198fedec, type: 3}
+      propertyPath: m_LocalScale.z
+      value: 1.1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 34578d0b8255547ae88fa22d198fedec, type: 3}
       propertyPath: m_LocalPosition.x
