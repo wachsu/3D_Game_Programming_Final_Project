@@ -1382,7 +1382,10 @@ MonoBehaviour:
   minDistance: 3
   maxDistance: 12
   zoomSpeed: 0.1
-  shoulderOffset: 1.5
+  shoulderOffset: 0
+  headTopOffset: 0.1
+  minPitch: -30
+  maxPitch: 60
   mouseSensitivity: 0.15
 --- !u!114 &936863638
 MonoBehaviour:
