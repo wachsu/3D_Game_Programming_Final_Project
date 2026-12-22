@@ -14,14 +14,14 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.NpcSpawnList
   Entries:
   - Prefab: {fileID: 2846669145267691613, guid: 27717af3a4ed1411ea473e7064d48c66, type: 3}
-    Position: {x: 13.411406, y: 31.442642, z: 4.60826}
+    Position: {x: 13.411406, y: 31.51999, z: 4.60826}
     Yaw: -102
   - Prefab: {fileID: 9133874472900431516, guid: 1e011e3c04b9144d982c17b80b3dfd5a, type: 3}
-    Position: {x: 5.5270042, y: 30, z: -6.6514935}
-    Yaw: 180
+    Position: {x: -0.36600924, y: 31.51999, z: -0.9794683}
+    Yaw: -178
   - Prefab: {fileID: 3701052047092017684, guid: 0ca81b6eeb7cc4b7589fd0c2c4842a66, type: 3}
-    Position: {x: 10.8672695, y: 30.033554, z: -7.379588}
+    Position: {x: 10.8672695, y: 30.08, z: -7.379588}
     Yaw: -4
   - Prefab: {fileID: 5276309533819159663, guid: 5d0f55ff6bc0a42e3b781bf37d413cce, type: 3}
-    Position: {x: -2.829613, y: 31.451357, z: -0.74545527}
+    Position: {x: -10.624235, y: 31.87577, z: -0.24943459}
     Yaw: 113
