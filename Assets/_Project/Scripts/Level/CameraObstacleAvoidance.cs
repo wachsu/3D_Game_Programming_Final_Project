@@ -2,6 +2,12 @@ using UnityEngine;
 
 namespace Game.Level
 {
+    /// <summary>
+    /// 鏡頭避開障礙物。在 CameraFollow 之後執行，把它算好的鏡頭位置修正成「看得到玩家的頭」：
+    /// 1. 拉近：從頭往鏡頭的方向掃一顆球，碰到牆就把鏡頭停在牆前面。
+    /// 2. 調整角度：拉近後離頭太近 (例如背貼著牆) 時，把鏡頭往上抬，找一個夠遠的角度往下看。
+    /// 鏡頭一直在「從頭出發的直線」上，所以頭和鏡頭之間不會有東西擋住。
+    /// </summary>
     [DefaultExecutionOrder(100)]
     [DisallowMultipleComponent]
     public class CameraObstacleAvoidance : MonoBehaviour
@@ -11,15 +17,19 @@ namespace Game.Level
 
         [Header("Collision")]
         [SerializeField] private LayerMask collisionMask = (1 << 0) | (1 << 8) | (1 << 9);
-        [SerializeField] private float castRadius = 0.3f;
+        [SerializeField, Tooltip("掃描用的球半徑。要比玩家的碰撞半徑 (0.3) 小，玩家貼著牆時球才不會一開始就卡在牆裡")]
+        private float probeRadius = 0.2f;
         [SerializeField] private float wallPadding = 0.05f;
         [SerializeField] private float ignoreSmallerThan = 0.4f;
         [SerializeField] private bool ignoreDynamicRigidbodies = true;
 
-        [Header("Distances")]
-        [SerializeField] private float pivotHeight = 1.5f;
-        [SerializeField] private float minPivotHeight = 0.2f;
-        [SerializeField] private float firstPersonThreshold = 1.0f;
+        [Header("Angle")]
+        [SerializeField, Tooltip("鏡頭離頭至少要這麼遠 (公尺)，不夠遠就把鏡頭往上抬")]
+        private float comfortDistance = 0.9f;
+        [SerializeField, Tooltip("最多抬到幾度 (90 = 正上方)")]
+        private float maxAutoPitch = 80f;
+        [SerializeField, Tooltip("找角度時每次多抬幾度")]
+        private float pitchStep = 5f;
 
         [Header("Near Clip")]
         [SerializeField] private float closeDistance = 1.0f;
@@ -27,19 +37,16 @@ namespace Game.Level
 
         [Header("Smoothing")]
         [SerializeField] private float returnSmoothTime = 0.3f;
+        [SerializeField] private float angleSmoothTime = 0.2f;
 
         private readonly RaycastHit[] _hits = new RaycastHit[32];
         private Collider[] _playerColliders = new Collider[0];
         private Transform _cachedPlayer;
 
-        private float _pivotUp = -1f;
-        private float _shoulder = -1f;
-        private float _distance = -1f;
-        private float _pivotVel, _shoulderVel, _distanceVel;
-
-        public float CurrentDistance { get; private set; }
-        public float DesiredDistance { get; private set; }
-        public bool IsObstructed { get; private set; }
+        private float _distance = -1f;     // 目前鏡頭離頭多遠；-1 = 還沒開始，直接跳到目標值
+        private float _distanceVel;
+        private float _extraPitch;         // 目前額外抬了幾度
+        private float _extraPitchVel;
 
         private Camera _camera;
         private float _defaultNearClip = -1f;
@@ -72,14 +79,15 @@ namespace Game.Level
 
         public void ResetState()
         {
-            _pivotUp = _shoulder = _distance = -1f;
-            _pivotVel = _shoulderVel = _distanceVel = 0f;
+            _distance = -1f;
+            _extraPitch = 0f;
+            _distanceVel = _extraPitchVel = 0f;
         }
 
         private void LateUpdate()
         {
-            if (follow == null || follow.player == null)
-                return;
+            if (follow == null || follow.player == null || Time.timeScale == 0f)
+                return;   // 暫停時 CameraFollow 也不動
 
             Transform player = follow.player;
             if (player != _cachedPlayer)
@@ -89,53 +97,63 @@ namespace Game.Level
                 ResetState();
             }
 
-            Vector3 desired = transform.position;
-            Vector3 anchor = player.position;
-            Vector3 basePivot = anchor + Vector3.up * pivotHeight;
-            Vector3 offset = desired - basePivot;
-
-            if (offset.magnitude < firstPersonThreshold)
+            if (follow.IsFirstPerson)
             {
                 ResetState();
                 UpdateNearClip(false);
-                IsObstructed = false;
-                CurrentDistance = DesiredDistance = offset.magnitude;
                 return;
             }
 
-            Vector3 right = transform.right;
-            float shoulderTarget = Vector3.Dot(offset, right);
-            Vector3 shoulderDir = shoulderTarget >= 0f ? right : -right;
-            shoulderTarget = Mathf.Abs(shoulderTarget);
-            Vector3 back = offset - right * Vector3.Dot(offset, right);
-            float distanceTarget = back.magnitude;
-            Vector3 backDir = distanceTarget > 1e-4f ? back / distanceTarget : -transform.forward;
-            DesiredDistance = offset.magnitude;
+            Vector3 pivot = follow.Pivot;
 
-            float pivotAllowed = pivotHeight;
-            if (Cast(anchor, Vector3.up, pivotHeight, out float upHit))
-                pivotAllowed = Mathf.Max(minPivotHeight, upHit - wallPadding);
-            _pivotUp = Approach(_pivotUp, pivotAllowed, ref _pivotVel);
-            Vector3 pivot = anchor + Vector3.up * _pivotUp;
+            // 1. 先決定要不要抬高角度，慢慢轉過去，畫面才不會跳
+            _extraPitch = Mathf.SmoothDamp(_extraPitch, FindExtraPitch(pivot), ref _extraPitchVel, angleSmoothTime);
 
-            float shoulderAllowed = shoulderTarget;
-            if (shoulderTarget > 1e-3f && Cast(pivot, shoulderDir, shoulderTarget, out float sideHit))
-                shoulderAllowed = Mathf.Max(0f, sideHit - wallPadding);
-            _shoulder = Approach(_shoulder, shoulderAllowed, ref _shoulderVel);
-            Vector3 shoulderPoint = pivot + shoulderDir * _shoulder;
+            // 2. 用「這一幀實際的角度」再掃一次，轉到一半時也不會穿牆
+            Quaternion rotation = follow.OrbitRotation(_extraPitch);
+            Vector3 toCamera = rotation * follow.CameraOffset;
+            Vector3 direction = toCamera.normalized;
+            float allowed = AllowedDistance(pivot, direction, toCamera.magnitude);
 
-            float distanceAllowed = distanceTarget;
-            if (Cast(shoulderPoint, backDir, distanceTarget, out float backHit))
-                distanceAllowed = Mathf.Max(0f, backHit - wallPadding);
-            _distance = Approach(_distance, distanceAllowed, ref _distanceVel);
+            // 3. 變近要馬上變 (不然會穿牆)，變遠才慢慢退回去
+            _distance = Approach(_distance, allowed, ref _distanceVel);
 
-            transform.position = shoulderPoint + backDir * _distance;
+            transform.SetPositionAndRotation(pivot + direction * _distance, rotation);
+            UpdateNearClip(_distance < closeDistance);
+        }
 
-            IsObstructed = pivotAllowed < pivotHeight - 1e-3f
-                           || shoulderAllowed < shoulderTarget - 1e-3f
-                           || distanceAllowed < distanceTarget - 1e-3f;
-            CurrentDistance = Vector3.Distance(transform.position, basePivot);
-            UpdateNearClip(IsObstructed && Vector3.Distance(transform.position, pivot) < closeDistance);
+        // 要額外往上抬幾度，鏡頭才能離頭夠遠。原本的角度就夠遠時回傳 0
+        // 從原本的角度開始一次加 pitchStep 度，用第一個夠遠的；都不夠遠就用最遠的那個
+        private float FindExtraPitch(Vector3 pivot)
+        {
+            Vector3 offset = follow.CameraOffset;
+            float full = offset.magnitude;
+            float enough = Mathf.Min(comfortDistance, full);
+            float maxExtra = Mathf.Max(0f, maxAutoPitch - follow.Pitch);
+
+            float best = 0f;
+            float bestDistance = -1f;
+            for (float extra = 0f; extra <= maxExtra; extra += pitchStep)
+            {
+                Vector3 direction = (follow.OrbitRotation(extra) * offset).normalized;
+                float distance = AllowedDistance(pivot, direction, full);
+                if (distance >= enough)
+                    return extra;
+                if (distance > bestDistance + 0.1f)   // 差一點點就不換，角度才不會抖
+                {
+                    bestDistance = distance;
+                    best = extra;
+                }
+            }
+            return best;
+        }
+
+        // 從頭往 direction 最多能退多遠，不會碰到障礙物
+        private float AllowedDistance(Vector3 pivot, Vector3 direction, float maxDistance)
+        {
+            return Cast(pivot, direction, maxDistance, out float hit)
+                ? Mathf.Max(0f, hit - wallPadding)
+                : maxDistance;
         }
 
         private float Approach(float current, float target, ref float velocity)
@@ -154,8 +172,13 @@ namespace Game.Level
             if (maxDistance <= 1e-4f)
                 return false;
 
-            int count = Physics.SphereCastNonAlloc(origin, castRadius, direction, _hits, maxDistance,
+            // 有些模型的牆或天花板只有一面 (例如電梯車廂的天花板)，物理掃描預設只碰得到正面，
+            // 從裡面往外掃會直接穿過去。掃描時暫時打開「也碰背面」，掃完馬上還原，不影響其他腳本
+            bool hitBackfaces = Physics.queriesHitBackfaces;
+            Physics.queriesHitBackfaces = true;
+            int count = Physics.SphereCastNonAlloc(origin, probeRadius, direction, _hits, maxDistance,
                 collisionMask, QueryTriggerInteraction.Ignore);
+            Physics.queriesHitBackfaces = hitBackfaces;
 
             bool found = false;
             for (int i = 0; i < count; i++)
@@ -193,8 +216,12 @@ namespace Game.Level
 
         private void OnValidate()
         {
-            castRadius = Mathf.Max(0.05f, castRadius);
+            probeRadius = Mathf.Max(0.05f, probeRadius);
+            comfortDistance = Mathf.Max(0f, comfortDistance);
+            maxAutoPitch = Mathf.Clamp(maxAutoPitch, 0f, 85f);
+            pitchStep = Mathf.Max(1f, pitchStep);
             returnSmoothTime = Mathf.Max(0.01f, returnSmoothTime);
+            angleSmoothTime = Mathf.Max(0.01f, angleSmoothTime);
         }
     }
 }
