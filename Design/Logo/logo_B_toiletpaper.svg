@@ -1,47 +1,51 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600">
-  <!-- Duty Calls: Restroom Rescue — Draft B: toilet-paper ribbon -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="25 78 1150 450" width="1150" height="450">
+  <!-- Duty Calls: Restroom Rescue — Logo B (final): toilet-paper ribbon -->
   <defs>
     <style>
       @import url('https://fonts.googleapis.com/css2?family=Lilita+One&amp;display=swap');
-      .logo { font-family: 'Lilita One', 'Arial Black', Impact, sans-serif; paint-order: stroke fill; stroke: #0B2545; stroke-linejoin: round; }
+      .logo { font-family: 'Lilita One', 'Arial Black', Impact, sans-serif; paint-order: stroke fill; stroke: #363537; stroke-linejoin: round; }
     </style>
     <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%">
-      <feDropShadow dx="0" dy="10" stdDeviation="0" flood-color="#0B2545"/>
+      <feDropShadow dx="0" dy="10" stdDeviation="0" flood-color="#363537"/>
     </filter>
-    <path id="ribbonMid" d="M425 402 C 600 370 840 425 1105 378"/>
+    <filter id="shadowSm" x="-10%" y="-20%" width="120%" height="150%">
+      <feDropShadow dx="0" dy="7" stdDeviation="0" flood-color="#363537"/>
+    </filter>
+    <path id="ribbonText" d="M420 434 C 600 402 840 457 1112 410"/>
   </defs>
 
   <!-- Paper ribbon (behind the roll) -->
   <g filter="url(#shadow)">
-    <path d="M220 320 C 520 280 800 345 1140 290
-             L1122 312 L1146 334 L1122 356 L1146 378 L1122 400 L1146 422 L1138 445
-             C 800 492 520 432 220 470 Z"
-          fill="#FFFFFF" stroke="#0B2545" stroke-width="12" stroke-linejoin="round"/>
+    <path d="M220 312 C 520 272 800 338 1150 284
+             L1130 308 L1154 332 L1130 356 L1154 380 L1130 404 L1154 428 L1130 452 L1148 474
+             C 800 516 520 452 220 470 Z"
+          fill="#FFFFFF" stroke="#363537" stroke-width="12" stroke-linejoin="round"/>
   </g>
   <!-- Perforations -->
-  <g stroke="#B8C7DB" stroke-width="5" stroke-dasharray="10 10">
-    <line x1="560" y1="308" x2="560" y2="452"/>
-    <line x1="850" y1="320" x2="850" y2="460"/>
+  <g stroke="#A9E4EF" stroke-width="5" stroke-dasharray="10 10">
+    <line x1="833" y1="306" x2="833" y2="482"/>
   </g>
 
   <!-- Roll -->
   <g filter="url(#shadow)">
-    <circle cx="220" cy="300" r="170" fill="#FFFFFF" stroke="#0B2545" stroke-width="14"/>
+    <circle cx="220" cy="300" r="170" fill="#FFFFFF" stroke="#363537" stroke-width="14"/>
   </g>
-  <circle cx="220" cy="300" r="138" fill="none" stroke="#D9E3F0" stroke-width="5"/>
-  <circle cx="220" cy="300" r="108" fill="none" stroke="#D9E3F0" stroke-width="5"/>
-  <circle cx="220" cy="300" r="62" fill="#C89B6D" stroke="#0B2545" stroke-width="12"/>
-  <circle cx="220" cy="300" r="34" fill="#0B2545"/>
+  <circle cx="220" cy="300" r="138" fill="none" stroke="#A9E4EF" stroke-width="5"/>
+  <circle cx="220" cy="300" r="108" fill="none" stroke="#A9E4EF" stroke-width="5"/>
+  <circle cx="220" cy="300" r="62" fill="#E9C46A" stroke="#363537" stroke-width="12"/>
+  <circle cx="220" cy="300" r="34" fill="#363537"/>
 
   <!-- Sparkles -->
-  <g fill="#FFC93C" stroke="#0B2545" stroke-width="5" stroke-linejoin="round">
-    <path d="M410 120 l10 26 l26 10 l-26 10 l-10 26 l-10 -26 l-26 -10 l26 -10 z"/>
-    <path d="M70 95 l7 18 l18 7 l-18 7 l-7 18 l-7 -18 l-18 -7 l18 -7 z"/>
+  <g fill="#E9C46A" stroke="#363537" stroke-width="5" stroke-linejoin="round">
+    <path d="M410 115 l10 26 l26 10 l-26 10 l-10 26 l-10 -26 l-26 -10 l26 -10 z"/>
+    <path d="M65 92 l7 18 l18 7 l-18 7 l-7 18 l-7 -18 l-18 -7 l18 -7 z"/>
   </g>
 
   <!-- Wordmark -->
-  <text class="logo" x="470" y="250" font-size="92" fill="#FFC93C" stroke-width="18" textLength="470" lengthAdjust="spacingAndGlyphs" transform="rotate(-4 700 220)">DUTY CALLS<tspan fill="#E63946">!</tspan></text>
-  <text class="logo" font-size="78" fill="#1E6FD9" stroke-width="0">
-    <textPath href="#ribbonMid" textLength="670" lengthAdjust="spacingAndGlyphs">RESTROOM RESCUE</textPath>
+  <g filter="url(#shadowSm)">
+    <text class="logo" x="470" y="248" font-size="96" fill="#E9C46A" stroke-width="18" textLength="500" lengthAdjust="spacingAndGlyphs" transform="rotate(-4 720 215)">DUTY CALLS<tspan fill="#5386E4">!</tspan></text>
+  </g>
+  <text class="logo" font-size="100" fill="#5386E4" stroke-width="0">
+    <textPath href="#ribbonText" textLength="690" lengthAdjust="spacingAndGlyphs">RESTROOM RESCUE</textPath>
   </text>
 </svg>
