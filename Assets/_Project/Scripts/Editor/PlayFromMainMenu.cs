@@ -5,14 +5,14 @@ using UnityEngine.SceneManagement;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// 打開 Main 場景按 Play 時，改從主選單開始（跟打包後的遊戲一樣）。
+    /// 打開 Gameplay 場景按 Play 時，改從主選單開始（跟打包後的遊戲一樣）。
     /// 打開其他場景（關卡、Sandbox）時照原本的行為，直接執行該場景。
     /// </summary>
     [InitializeOnLoad]
     public static class PlayFromMainMenu
     {
-        private const string MainScenePath = "Assets/_Project/Scenes/Main.unity";
-        private const string MenuScenePath = "Assets/_Project/Scenes/Sandbox/MiniProjects_E/E_MainMenu_Demo.unity";
+        private const string GameplayScenePath = "Assets/_Project/Scenes/Integration/Gameplay.unity";
+        private const string MenuScenePath = "Assets/_Project/Scenes/Main.unity";
 
         static PlayFromMainMenu()
         {
@@ -23,8 +23,8 @@ namespace Game.EditorTools
         {
             if (state == PlayModeStateChange.ExitingEditMode)
             {
-                bool fromMain = SceneManager.GetActiveScene().path == MainScenePath;
-                EditorSceneManager.playModeStartScene = fromMain
+                bool fromGameplay = SceneManager.GetActiveScene().path == GameplayScenePath;
+                EditorSceneManager.playModeStartScene = fromGameplay
                     ? AssetDatabase.LoadAssetAtPath<SceneAsset>(MenuScenePath)
                     : null;
             }

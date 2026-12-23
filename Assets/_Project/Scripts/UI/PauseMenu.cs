@@ -16,7 +16,7 @@ namespace Game.UI
     /// </summary>
     public class PauseMenu : MonoBehaviour
     {
-        public const string MenuSceneName = "E_MainMenu_Demo";
+        public const string MenuSceneName = "Main";
 
         private GameObject _root;
         private GameObject _mainPage, _settingsPage;

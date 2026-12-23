@@ -11,7 +11,7 @@ namespace Game.Core
     ///   Alt(Option) + 1 / 2 / 3 → 跳到第 1 / 2 / 3 關
     ///   Alt(Option) + ]         → 下一關
     ///   Alt(Option) + [         → 上一關
-    /// 做法：設定 GameManager.EditorStartLevel，再重新載入 Main 場景，GameManager.Start() 就會從那一關開始。
+    /// 做法：設定 GameManager.EditorStartLevel，再重新載入 Gameplay 場景，GameManager.Start() 就會從那一關開始。
     /// 所以等於「從那一關重新開始」：分數、技能都是那一關剛開始的狀態，不用改 GameManager。
     /// 不用放進場景：遊戲一開始會自動建立 (DontDestroyOnLoad)。
     /// </summary>
@@ -63,7 +63,7 @@ namespace Game.Core
             Debug.Log($"[DebugCheats] 跳到第 {level} 關");
             Show($"Cheat: 跳到第 {level} 關");
             GameManager.EditorStartLevel = level;
-            // GameManager 所在的就是 Main 場景；單一模式載入會把目前的關卡一起卸載
+            // GameManager 所在的就是 Gameplay 場景；單一模式載入會把目前的關卡一起卸載
             SceneManager.LoadScene(gm.gameObject.scene.name, LoadSceneMode.Single);
         }
 
