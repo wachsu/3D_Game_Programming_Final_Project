@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<title>Duty Calls: Restroom Rescue — Title Slide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;800&family=Noto+Sans+TC:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --navy: #1E1D1F;
+    --blue: #5386E4;
+    --yellow: #E9C46A;
+    --red: #E63946;
+    --bg: #3B3A3C;
+    --bg2: #2E2D2F;
+    --grout: rgba(255,255,255,.05);
+    --ink: #F5F3EE;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: #111; overflow: hidden; }
+  /* 1920×1080 stage, scaled to fit the window */
+  .slide {
+    position: absolute; left: 50%; top: 50%;
+    width: 1920px; height: 1080px;
+    transform-origin: center;
+    overflow: hidden;
+    font-family: 'Nunito', 'Noto Sans TC', sans-serif;
+    color: var(--ink);
+    /* dark restroom tiles + blue spotlight behind the logo */
+    background:
+      radial-gradient(ellipse 1000px 600px at 50% 40%, rgba(83,134,228,.38), rgba(83,134,228,0) 70%),
+      linear-gradient(var(--grout) 3px, transparent 3px) 0 0 / 120px 120px,
+      linear-gradient(90deg, var(--grout) 3px, transparent 3px) 0 0 / 120px 120px,
+      linear-gradient(180deg, var(--bg) 0%, var(--bg2) 100%);
+  }
+
+  /* top tag */
+  .tag {
+    position: absolute; top: 64px; left: 80px;
+    display: flex; align-items: center; gap: 14px;
+    font-weight: 800; font-size: 26px; letter-spacing: .08em; text-transform: uppercase;
+  }
+  .tag .dot { width: 16px; height: 16px; border-radius: 50%; background: var(--blue); box-shadow: 0 0 0 5px rgba(83,134,228,.25); }
+
+  /* urgency meter, top right */
+  .meter {
+    position: absolute; top: 58px; right: 80px;
+    display: flex; align-items: center; gap: 16px;
+    font-family: 'Lilita One', sans-serif; font-size: 28px; letter-spacing: .04em;
+  }
+  .meter .bar {
+    width: 260px; height: 30px; border: 5px solid #fff; border-radius: 18px;
+    background: rgba(255,255,255,.12); overflow: hidden; box-shadow: 0 5px 0 rgba(0,0,0,.35);
+  }
+  .meter .fill {
+    height: 100%; width: 86%;
+    background: repeating-linear-gradient(-45deg, var(--red) 0 14px, #ff6b75 14px 28px);
+    animation: wobble 1.6s ease-in-out infinite;
+  }
+  @keyframes wobble { 50% { width: 92%; } }
+
+  /* logo */
+  .logo {
+    filter: drop-shadow(0 0 2px rgba(255,255,255,.9)) drop-shadow(0 0 3px rgba(255,255,255,.6)) drop-shadow(0 24px 40px rgba(0,0,0,.45));
+    position: absolute; left: 50%; top: 165px;
+    width: 1260px; transform: translateX(-50%);
+  }
+
+  /* tagline + team */
+  .tagline {
+    position: absolute; left: 0; right: 0; top: 690px; text-align: center;
+    font-weight: 800; font-size: 40px;
+  }
+  .tagline em { font-style: normal; color: var(--yellow); }
+  .team {
+    position: absolute; left: 0; right: 0; top: 775px;
+    display: flex; justify-content: center; align-items: center; gap: 18px;
+    font-size: 30px; font-weight: 700;
+  }
+  .team .group {
+    font-family: 'Lilita One', sans-serif; font-size: 32px; letter-spacing: .04em; color: var(--navy);
+    background: var(--yellow); border: 5px solid var(--navy); border-radius: 14px;
+    padding: 4px 20px; box-shadow: 0 5px 0 var(--navy);
+  }
+  .team .members { font-family: 'Noto Sans TC', 'Nunito', sans-serif; }
+  .team .sep { color: var(--blue); }
+
+  /* footer band */
+  .footer {
+    position: absolute; left: 0; right: 0; bottom: 0; height: 110px;
+    background: #F5F3EE; color: #363537;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 80px;
+  }
+  .footer { border-top: 6px solid var(--yellow); }
+  .footer::before { /* toilet-paper perforation */
+    content: ""; position: absolute; left: 0; right: 0; top: 10px; height: 3px;
+    background: repeating-linear-gradient(90deg, #D8D6D0 0 14px, transparent 14px 28px);
+  }
+  .course { font-size: 25px; line-height: 1.4; font-weight: 600; }
+  .course b { color: var(--blue); font-weight: 800; }
+  .course span { color: #8A898E; }
+  .school { display: flex; align-items: center; gap: 28px; }
+  /* school name stays in its dark official color, on a light card */
+  .school .card {
+    --nycu: #1B3A7A;
+    color: var(--nycu); text-align: center;
+    padding-left: 28px; border-left: 3px solid #D8D6D0;
+  }
+  .school .zh { font-family: 'Noto Sans TC', sans-serif; font-weight: 700; font-size: 32px; letter-spacing: .3em; margin-right: -.3em; line-height: 1.15; }
+  .school .en { font-size: 15px; font-weight: 800; letter-spacing: .1em; margin-top: 2px; }
+  .school .date { font-family: 'Lilita One', sans-serif; font-size: 30px; color: #363537; letter-spacing: .06em; }
+
+  /* floating bubbles */
+  .bubble { position: absolute; border-radius: 50%; border: 5px solid rgba(255,255,255,.55); background: rgba(255,255,255,.06); animation: float 4s ease-in-out infinite; }
+  .b1 { width: 46px; height: 46px; left: 150px; top: 560px; }
+  .b2 { width: 28px; height: 28px; left: 230px; top: 500px; animation-delay: -1.3s; }
+  .b3 { width: 38px; height: 38px; right: 170px; top: 590px; animation-delay: -2.2s; }
+  .b4 { width: 22px; height: 22px; right: 250px; top: 520px; animation-delay: -.6s; }
+  @keyframes float { 50% { transform: translateY(-14px); } }
+</style>
+</head>
+<body>
+<div class="slide" id="slide">
+
+  <div class="tag"><span class="dot"></span>3D Game Programming · Final Project</div>
+
+  <div class="meter">URGENCY <div class="bar"><div class="fill"></div></div></div>
+
+  <div class="bubble b1"></div><div class="bubble b2"></div>
+  <div class="bubble b3"></div><div class="bubble b4"></div>
+
+  <!-- Logo B (inlined so the Lilita One font applies) -->
+  <svg class="logo" xmlns="http://www.w3.org/2000/svg" viewBox="25 78 1150 450" role="img" aria-label="Duty Calls! Restroom Rescue">
+    <defs>
+      <style>
+        .lg { font-family: 'Lilita One', 'Arial Black', Impact, sans-serif; paint-order: stroke fill; stroke: #1E1D1F; stroke-linejoin: round; }
+      </style>
+      <filter id="shadow" x="-10%" y="-10%" width="120%" height="130%"><feDropShadow dx="0" dy="10" stdDeviation="0" flood-color="#1E1D1F"/></filter>
+      <filter id="shadowSm" x="-10%" y="-20%" width="120%" height="150%"><feDropShadow dx="0" dy="7" stdDeviation="0" flood-color="#1E1D1F"/></filter>
+      <path id="ribbonText" d="M420 434 C 600 402 840 457 1112 410"/>
+    </defs>
+    <g filter="url(#shadow)">
+      <path d="M220 312 C 520 272 800 338 1150 284 L1130 308 L1154 332 L1130 356 L1154 380 L1130 404 L1154 428 L1130 452 L1148 474 C 800 516 520 452 220 470 Z" fill="#FFFFFF" stroke="#1E1D1F" stroke-width="12" stroke-linejoin="round"/>
+    </g>
+    <g stroke="#BDBCC0" stroke-width="5" stroke-dasharray="10 10"><line x1="833" y1="306" x2="833" y2="482"/></g>
+    <g filter="url(#shadow)"><circle cx="220" cy="300" r="170" fill="#FFFFFF" stroke="#1E1D1F" stroke-width="14"/></g>
+    <circle cx="220" cy="300" r="138" fill="none" stroke="#DEDDE2" stroke-width="5"/>
+    <circle cx="220" cy="300" r="108" fill="none" stroke="#DEDDE2" stroke-width="5"/>
+    <circle cx="220" cy="300" r="62" fill="#C89B6D" stroke="#1E1D1F" stroke-width="12"/>
+    <circle cx="220" cy="300" r="34" fill="#1E1D1F"/>
+    <g fill="#E9C46A" stroke="#1E1D1F" stroke-width="5" stroke-linejoin="round">
+      <path d="M410 115 l10 26 l26 10 l-26 10 l-10 26 l-10 -26 l-26 -10 l26 -10 z"/>
+      <path d="M65 92 l7 18 l18 7 l-18 7 l-7 18 l-7 -18 l-18 -7 l18 -7 z"/>
+    </g>
+    <g filter="url(#shadowSm)">
+      <text class="lg" x="470" y="248" font-size="96" fill="#E9C46A" stroke-width="18" textLength="500" lengthAdjust="spacingAndGlyphs" transform="rotate(-4 720 215)">DUTY CALLS<tspan fill="#E63946">!</tspan></text>
+    </g>
+    <text class="lg" font-size="100" fill="#5386E4" stroke-width="0">
+      <textPath href="#ribbonText" textLength="690" lengthAdjust="spacingAndGlyphs">RESTROOM RESCUE</textPath>
+    </text>
+  </svg>
+
+  <div class="tagline">When nature calls, every second counts — <em>find the restroom!</em></div>
+
+  <div class="team">
+    <span class="group">GROUP 5</span>
+    <span class="members">成員 A <span class="sep">·</span> 成員 B <span class="sep">·</span> 成員 C <span class="sep">·</span> 成員 D</span>
+  </div>
+
+  <div class="footer">
+    <div class="course">
+      Course Project for <b>3D Game Programming</b><br>
+      <span>Instructor:</span> Prof. Sai-Keung Wong
+    </div>
+    <div class="school">
+      <div class="date">2026 / 12 / 28</div>
+      <div class="card">
+        <div class="zh">國立陽明交通大學</div>
+        <div class="en">NATIONAL YANG MING CHIAO TUNG UNIVERSITY</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const s = document.getElementById('slide');
+  const fit = () => s.style.transform = `translate(-50%, -50%) scale(${Math.min(innerWidth / 1920, innerHeight / 1080)})`;
+  addEventListener('resize', fit); fit();
+</script>
+</body>
+</html>
