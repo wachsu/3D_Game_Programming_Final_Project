@@ -213,6 +213,7 @@ namespace Game.Characters
             _light.color = _lightColor;
             _light.shadows = LightShadows.None;
             _light.enabled = false;
+            lightGo.AddComponent<Game.Core.Fx.FlashlightFx>();   // 光束灰塵、燈頭光暈等粒子特效
 
             _model.gameObject.SetActive(false);
         }
