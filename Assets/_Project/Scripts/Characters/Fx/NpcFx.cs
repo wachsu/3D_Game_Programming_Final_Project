@@ -11,8 +11,8 @@ namespace Game.Characters.Fx
     ///   Distracted (小孩)          ⭐ DistractPop  🔊 KidWow
     ///   RunningToToy (小孩)        💨 RunDust      🔊 Footstep (持續)
     ///   PlayingWithToy (小孩)      🎉 Confetti
-    ///   LaggingBehind (老人)       💦 Sweat        🔊 ElderHuff (持續)
-    ///   Recovering (老人)          💦 Sweat + ☁ BreathPuff  🔊 ElderHuff (持續)
+    ///   LaggingBehind (老人)       💦 Sweat        🔊 ElderHuff
+    ///   Recovering (老人)          💦 Sweat + ☁ BreathPuff  🔊 ElderHuff (剛落後時已經嘆過就不再播)
     ///   Avoiding (大人)            💨 RunDust      🔊 AdultExcuse
     /// </summary>
     [RequireComponent(typeof(EscortFollower))]
@@ -22,7 +22,7 @@ namespace Game.Characters.Fx
 
         private EscortFollower _npc;
         private AudioSource _audio;       // 一次性的音效
-        private AudioSource _loopAudio;   // 持續型的音效 (腳步聲、喘氣)，離開狀態就停
+        private AudioSource _loopAudio;   // 持續型的音效 (腳步聲)，離開狀態就停
         private float _loopVolume;
         private float _height = 1.6f;
         private string _previous = "";
@@ -114,13 +114,14 @@ namespace Game.Characters.Fx
 
                 case "LaggingBehind":
                     SetLoop(ref _sweat, true, () => NpcParticles.Sweat(transform, _height));
-                    PlayLoop(NpcAudio.ElderHuff(), 0.9f);
+                    Play(NpcAudio.ElderHuff(), 0.9f);
                     break;
 
                 case "Recovering":
                     SetLoop(ref _sweat, true, () => NpcParticles.Sweat(transform, _height));
                     SetLoop(ref _breath, true, () => NpcParticles.BreathPuff(transform, _height));
-                    PlayLoop(NpcAudio.ElderHuff(), 0.9f, 0.9f);
+                    if (_previous != "LaggingBehind")   // 落後時已經嘆過氣了，同一次休息只嘆一次
+                        Play(NpcAudio.ElderHuff(), 0.9f);
                     break;
 
                 case "Avoiding":
