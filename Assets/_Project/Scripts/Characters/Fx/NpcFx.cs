@@ -11,21 +11,21 @@ namespace Game.Characters.Fx
     ///   Distracted (小孩)          ⭐ DistractPop  🔊 KidWow
     ///   RunningToToy (小孩)        💨 RunDust      🔊 Footstep (持續)
     ///   PlayingWithToy (小孩)      🎉 Confetti
-    ///   LaggingBehind (老人)       💦 Sweat        🔊 ElderHuff
-    ///   Recovering (老人)          💦 Sweat + ☁ BreathPuff  🔊 ElderHuff
+    ///   LaggingBehind (老人)       💦 Sweat        🔊 ElderHuff (持續)
+    ///   Recovering (老人)          💦 Sweat + ☁ BreathPuff  🔊 ElderHuff (持續)
     ///   Avoiding (大人)            💨 RunDust      🔊 AdultExcuse
     /// </summary>
     [RequireComponent(typeof(EscortFollower))]
     public class NpcFx : MonoBehaviour
     {
         [SerializeField, Range(0f, 1f)] private float _volume = 0.8f;
-        [SerializeField] private float _footstepInterval = 0.22f;
 
         private EscortFollower _npc;
-        private AudioSource _audio;
+        private AudioSource _audio;       // 一次性的音效
+        private AudioSource _loopAudio;   // 持續型的音效 (腳步聲、喘氣)，離開狀態就停
+        private float _loopVolume;
         private float _height = 1.6f;
         private string _previous = "";
-        private float _footstepTimer;
 
         // 持續型的粒子：第一次用到時才建立
         private ParticleSystem _confetti, _sweat, _breath, _dust;
@@ -37,31 +37,42 @@ namespace Game.Characters.Fx
             if (cc != null)
                 _height = cc.height;
 
-            _audio = gameObject.AddComponent<AudioSource>();
-            _audio.playOnAwake = false;
+            _audio = CreateSource();
+            _loopAudio = CreateSource();
+            _loopAudio.loop = true;
+        }
+
+        private AudioSource CreateSource()
+        {
+            var source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
             // 一半 3D：聽得出聲音從哪邊來，但鏡頭離 NPC 十幾公尺也還聽得清楚
             // (原本完全 3D、25 m 就沒聲音，鏡頭在 20 m 外時幾乎聽不到)
-            _audio.spatialBlend = 0.5f;
-            _audio.rolloffMode = AudioRolloffMode.Linear;
-            _audio.minDistance = 6f;
-            _audio.maxDistance = 45f;
+            source.spatialBlend = 0.5f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = 6f;
+            source.maxDistance = 45f;
+            return source;
         }
 
         private void OnEnable() => EscortFollower.StateChanged += OnStateChanged;
-        private void OnDisable() => EscortFollower.StateChanged -= OnStateChanged;
+        private void OnDisable()
+        {
+            EscortFollower.StateChanged -= OnStateChanged;
+            StopLoopSound();
+        }
 
         private void Update()
         {
-            // 小孩跑去玩具時，固定間隔播腳步聲
-            if (_previous == "RunningToToy")
-            {
-                _footstepTimer -= Time.deltaTime;
-                if (_footstepTimer <= 0f)
-                {
-                    _footstepTimer = _footstepInterval;
-                    Play(NpcAudio.Footstep(), 0.5f, Random.Range(0.9f, 1.15f));
-                }
-            }
+            if (_loopAudio.clip == null)
+                return;
+
+            // 遊戲暫停時，持續型的聲音也要停；設定裡的音量改了要馬上生效
+            _loopAudio.volume = _loopVolume * _volume * Game.UI.GameSettings.SfxVolume;
+            if (Time.timeScale == 0f)
+                _loopAudio.Pause();
+            else
+                _loopAudio.UnPause();
         }
 
         private void OnStateChanged(EscortFollower npc, string state)
@@ -74,6 +85,8 @@ namespace Game.Characters.Fx
             SetLoop(ref _sweat, false, () => NpcParticles.Sweat(transform, _height));
             SetLoop(ref _breath, false, () => NpcParticles.BreathPuff(transform, _height));
             SetLoop(ref _dust, false, () => NpcParticles.RunDust(transform));
+
+            StopLoopSound();
 
             switch (state)
             {
@@ -92,7 +105,7 @@ namespace Game.Characters.Fx
 
                 case "RunningToToy":
                     SetLoop(ref _dust, true, () => NpcParticles.RunDust(transform));
-                    _footstepTimer = 0f;
+                    PlayLoop(NpcAudio.Footstep(), 0.5f);
                     break;
 
                 case "PlayingWithToy":
@@ -101,13 +114,13 @@ namespace Game.Characters.Fx
 
                 case "LaggingBehind":
                     SetLoop(ref _sweat, true, () => NpcParticles.Sweat(transform, _height));
-                    Play(NpcAudio.ElderHuff(), 0.9f);
+                    PlayLoop(NpcAudio.ElderHuff(), 0.9f);
                     break;
 
                 case "Recovering":
                     SetLoop(ref _sweat, true, () => NpcParticles.Sweat(transform, _height));
                     SetLoop(ref _breath, true, () => NpcParticles.BreathPuff(transform, _height));
-                    Play(NpcAudio.ElderHuff(), 0.9f, 0.9f);
+                    PlayLoop(NpcAudio.ElderHuff(), 0.9f, 0.9f);
                     break;
 
                 case "Avoiding":
@@ -145,6 +158,23 @@ namespace Game.Characters.Fx
         {
             _audio.pitch = pitch;
             _audio.PlayOneShot(clip, volume * _volume * Game.UI.GameSettings.SfxVolume);
+        }
+
+        private void PlayLoop(AudioClip clip, float volume, float pitch = 1f)
+        {
+            _loopVolume = volume;
+            _loopAudio.clip = clip;
+            _loopAudio.pitch = pitch;
+            _loopAudio.volume = volume * _volume * Game.UI.GameSettings.SfxVolume;
+            _loopAudio.Play();
+        }
+
+        private void StopLoopSound()
+        {
+            if (_loopAudio == null)
+                return;   // 換場景時 AudioSource 可能先被刪掉
+            _loopAudio.Stop();
+            _loopAudio.clip = null;
         }
 
         // 一次性的粒子：播完自己刪掉

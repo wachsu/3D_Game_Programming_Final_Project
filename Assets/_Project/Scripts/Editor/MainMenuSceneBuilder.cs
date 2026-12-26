@@ -15,10 +15,10 @@ using UnityEngine.UI;
 
 namespace Game.EditorTools
 {
-    /// <summary>Builds the Mini Project 4.E.2 main-menu sandbox scene in one click.</summary>
+    /// <summary>Builds the main menu scene (Main.unity) in one click.</summary>
     public static class MainMenuSceneBuilder
     {
-        private const string ScenePath = "Assets/_Project/Scenes/Sandbox/MiniProjects_E/E_MainMenu_Demo.unity";
+        private const string ScenePath = "Assets/_Project/Scenes/Main.unity";
         private const string FoodPrefabFolder = "Assets/_Project/Prefabs/Food";
 
         private static readonly Color Ink = new Color(0.06f, 0.09f, 0.13f, 1f);

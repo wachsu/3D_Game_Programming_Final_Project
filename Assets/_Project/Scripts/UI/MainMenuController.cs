@@ -42,7 +42,7 @@ namespace Game.UI
             "Someone hands you the floor map. Guide everyone to the restroom before time runs out.";
 
         [Header("Game")]
-        [SerializeField] private string _gameSceneName = "Main";
+        [SerializeField] private string _gameSceneName = "Gameplay";
         [SerializeField] private float _fadeTime = 0.25f;
         [SerializeField] private TMP_Text _toast;
 

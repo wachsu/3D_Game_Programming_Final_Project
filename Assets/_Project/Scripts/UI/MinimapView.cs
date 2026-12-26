@@ -9,6 +9,7 @@ namespace Game.UI
     /// 小地圖：正上方正交攝影機畫到 RenderTexture，再顯示在圓形 RawImage 裡；
     /// 玩家固定在中心（北方朝上），玩家箭頭跟著朝向轉，NPC 以彩色圓點標示，
     /// 超出範圍的 NPC 會貼在圓邊緣指出方向。
+    /// 廁所 (Tag = Restroom) 以「WC」圖示標示，超出範圍一樣貼在圓邊緣。
     /// </summary>
     public class MinimapView : MonoBehaviour
     {
@@ -26,12 +27,17 @@ namespace Game.UI
         [Header("Markers")]
         [SerializeField] private float _npcMarkerSize = 16f;
         [SerializeField] private float _playerMarkerSize = 22f;
+        [SerializeField] private float _restroomMarkerSize = 34f;
+        [SerializeField] private float _sameFloorHeight = 8f;     // 廁所和玩家高度差在這以內才算同一層
 
         private Camera _camera;
         private RenderTexture _texture;
         private Transform _player;
         private RectTransform _playerMarker;
         private RectTransform _playerFacing;
+        private Image _restroomMarker;
+        private Transform _restroom;
+        private float _nextRestroomScan;
         private readonly List<IRescueTarget> _targets = new List<IRescueTarget>();
         private readonly List<Image> _markers = new List<Image>();
 
@@ -53,6 +59,7 @@ namespace Game.UI
             camGo.transform.rotation = Quaternion.Euler(90f, 0f, 0f);
 
             Restyle();
+            CreateRestroomMarker();    // 先建立，NPC 圓點和玩家才會疊在上面
             CreatePlayerMarker();
         }
 
@@ -142,6 +149,7 @@ namespace Game.UI
 
             float radius = _markerLayer.rect.width * 0.5f;
             float pixelsPerMeter = radius / _orthoSize;
+            UpdateRestroomMarker(pp, radius, pixelsPerMeter);
             for (int i = 0; i < _targets.Count && i < _markers.Count; i++)
             {
                 var t = _targets[i];
@@ -160,6 +168,54 @@ namespace Game.UI
                 marker.color = c;
                 marker.enabled = t.State != RescueState.Arrived;   // 已抵達的不再顯示
             }
+        }
+
+        private void CreateRestroomMarker()
+        {
+            _restroomMarker = RuntimeUi.Box("RestroomMarker", _markerLayer, new Color(0.1f, 0.75f, 0.45f));
+            _restroomMarker.sprite = RuntimeUi.Circle;
+            _restroomMarker.type = Image.Type.Simple;
+            _restroomMarker.raycastTarget = false;
+            RuntimeUi.Anchor(_restroomMarker.rectTransform, new Vector2(0.5f, 0.5f), Vector2.zero,
+                             Vector2.one * _restroomMarkerSize, new Vector2(0.5f, 0.5f));
+
+            var label = RuntimeUi.Label("WC", _restroomMarker.transform, "WC", 16, Color.white,
+                                        TMPro.TextAlignmentOptions.Center, TMPro.FontStyles.Bold);
+            RuntimeUi.Stretch(label.rectTransform);
+            _restroomMarker.gameObject.SetActive(false);
+        }
+
+        private void UpdateRestroomMarker(Vector3 playerPos, float radius, float pixelsPerMeter)
+        {
+            // 換關時廁所會換一個，所以定時重找
+            if (Time.unscaledTime >= _nextRestroomScan)
+            {
+                _nextRestroomScan = Time.unscaledTime + 0.5f;
+                _restroom = FindRestroom(playerPos.y);
+            }
+
+            _restroomMarker.gameObject.SetActive(_restroom != null);
+            if (_restroom == null) return;
+
+            Vector3 d = _restroom.position - playerPos;
+            Vector2 pos = new Vector2(d.x, d.z) * pixelsPerMeter;
+            float maxLen = radius - _restroomMarkerSize * 0.5f;
+            if (pos.magnitude > maxLen) pos = pos.normalized * maxLen;
+            _restroomMarker.rectTransform.anchoredPosition = pos;
+        }
+
+        private Transform FindRestroom(float playerY)
+        {
+            Transform best = null;
+            float bestHeight = _sameFloorHeight;
+            foreach (var go in GameObject.FindGameObjectsWithTag("Restroom"))
+            {
+                float height = Mathf.Abs(go.transform.position.y - playerY);
+                if (height >= bestHeight) continue;
+                best = go.transform;
+                bestHeight = height;
+            }
+            return best;
         }
 
         private void CreatePlayerMarker()
