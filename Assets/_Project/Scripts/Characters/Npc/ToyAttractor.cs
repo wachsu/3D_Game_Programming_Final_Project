@@ -5,9 +5,9 @@ using UnityEngine;
 namespace Game.Characters
 {
     /// <summary>
-    /// 玩具展示區：分心的小孩 (ChildFsm) 會優先跑來這裡。
-    /// 掛在玩具區附近的空物件上，Radius 是小孩會停在哪個範圍內。
-    /// 場景裡沒有任何 ToyAttractor 時，小孩會在附近隨機挑一個走得到的位置。
+    /// 會吸引小孩的玩具：分心的小孩 (ChildFsm) 會從最近的幾個裡挑一個跑過去。
+    /// 直接掛在玩具上，Radius 是小孩會停在玩具周圍多大的範圍內。
+    /// 場景裡沒有走得到的 ToyAttractor 時，小孩會在附近隨機挑一個走得到的位置。
     /// </summary>
     public class ToyAttractor : MonoBehaviour
     {

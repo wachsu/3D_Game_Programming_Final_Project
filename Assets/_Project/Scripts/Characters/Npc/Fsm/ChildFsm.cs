@@ -1,5 +1,6 @@
 // Written by Claude (AI assistant).
 using System;
+using System.Collections.Generic;
 using Game.Characters.Pathfinding;
 using Game.Core;
 using UnityEngine;
@@ -29,15 +30,17 @@ namespace Game.Characters
             [Tooltip("分心時先停下來看玩具幾秒")] public float DistractedPause = 1.2f;
             [Tooltip("跑去玩具的速度")] public float RunSpeed = 5f;
             [Tooltip("被找回後追上玩家的速度")] public float ReturnSpeed = 4.5f;
-            [Tooltip("找玩具的範圍 (公尺)：場景裡沒有 ToyAttractor 時，在這個距離內隨機挑一個可走的位置")] public float ToySearchRadius = 12f;
-            [Tooltip("玩具至少要離小孩幾公尺")] public float ToyMinDistance = 4f;
+            [Tooltip("從走得到的玩具 (ToyAttractor) 裡，最近的幾個隨機挑一個")] public int ToyChoices = 3;
+            [Tooltip("場景裡沒有走得到的玩具時，在這個距離內 (公尺) 隨機挑一個可走的位置")] public float ToySearchRadius = 12f;
+            [Tooltip("隨機挑位置時，至少要離小孩幾公尺")] public float ToyMinDistance = 4f;
             [Tooltip("跑去玩具最多幾秒，卡住也算到了")] public float RunTimeout = 8f;
         }
 
         private readonly Settings _s;
         private float _unnoticed;          // 累積多久沒被注意
         private float _distractThreshold;  // 這次要累積到幾秒才分心
-        private Vector3 _toyTarget;
+        private Vector3 _toyTarget;        // 跑去哪裡站
+        private Vector3 _toyLookAt;        // 玩具本身的位置，停下來時面向它
 
         public ChildFsm(EscortFollower npc, Settings settings) : base(npc) { _s = settings; }
 
@@ -77,7 +80,7 @@ namespace Game.Characters
 
                 case ChildState.Distracted:
                     Npc.Stop();
-                    _toyTarget = PickToyTarget();
+                    PickToy();
                     break;
 
                 case ChildState.RunningToToy:
@@ -115,7 +118,7 @@ namespace Game.Characters
 
                 case ChildState.Distracted:
                     Npc.SetLabel("Ooh! Toys!", Yellow);
-                    Npc.FaceTowards(_toyTarget);
+                    Npc.FaceTowards(_toyLookAt);
                     if (TimeInState >= _s.DistractedPause)
                         ChangeState(ChildState.RunningToToy);
                     break;
@@ -138,6 +141,7 @@ namespace Game.Characters
                     }
                     else
                     {
+                        Npc.FaceTowards(_toyLookAt);
                         Npc.SetLabel("Wheee!", Yellow);
                     }
                     break;
@@ -196,26 +200,49 @@ namespace Game.Characters
             return v.z > 0f && v.x > 0f && v.x < 1f && v.y > 0f && v.y < 1f;
         }
 
-        // 先找場景裡的 ToyAttractor (玩具展示區)；沒有的話在附近隨機挑一個走得到的位置
-        private Vector3 PickToyTarget()
+        // 決定要跑去哪個玩具；場景裡沒有走得到的玩具時，才在附近隨機挑一個位置
+        private void PickToy()
+        {
+            if (TryPickToyAttractor())
+                return;
+            _toyTarget = RandomWalkablePoint();
+            _toyLookAt = _toyTarget;
+        }
+
+        // 由近到遠檢查同一關的玩具，從走得到的前 ToyChoices 個裡隨機挑一個 (才不會每次都跑去同一個)
+        private bool TryPickToyAttractor()
         {
             Vector3 me = Npc.transform.position;
-            ToyAttractor best = null;
-            float bestDist = float.MaxValue;
+            var toys = new List<ToyAttractor>();
             foreach (ToyAttractor toy in ToyAttractor.All)
-            {
-                if (toy.gameObject.scene != Npc.gameObject.scene)
-                    continue;
-                float d = EscortFollower.FlatDistance(me, toy.transform.position);
-                if (d >= _s.ToyMinDistance && d <= _s.ToySearchRadius && d < bestDist)
-                {
-                    best = toy;
-                    bestDist = d;
-                }
-            }
-            if (best != null)
-                return best.RandomPoint();
+                if (toy.gameObject.scene == Npc.gameObject.scene)
+                    toys.Add(toy);
+            toys.Sort((a, b) => EscortFollower.FlatDistance(me, a.transform.position)
+                .CompareTo(EscortFollower.FlatDistance(me, b.transform.position)));
 
+            int found = 0;
+            foreach (ToyAttractor toy in toys)
+            {
+                // 玩具本身是障礙物，所以站在它旁邊最近的可走格子
+                GridNode node = Npc.Grid.NearestWalkable(toy.RandomPoint());
+                if (node == null || AStarPathfinder.FindPath(Npc.Grid, me, node.WorldPosition) == null)
+                    continue;
+
+                found++;
+                if (UnityEngine.Random.Range(0, found) == 0)   // 第 n 個有 1/n 的機率換成它，每個被選到的機會一樣
+                {
+                    _toyTarget = node.WorldPosition;
+                    _toyLookAt = toy.transform.position;
+                }
+                if (found >= _s.ToyChoices)
+                    break;
+            }
+            return found > 0;
+        }
+
+        private Vector3 RandomWalkablePoint()
+        {
+            Vector3 me = Npc.transform.position;
             AStarGrid grid = Npc.Grid;
             for (int i = 0; i < 6; i++)
             {
