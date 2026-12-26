@@ -12,8 +12,7 @@ namespace Game.Characters
         public abstract RescueState RescueState { get; }
         public abstract void Begin();
         public abstract void Tick(float dt);
-        public abstract void OnPlayerArrivedAtRestroom(Transform restroom);   // 玩家走進廁所觸發區
-        public abstract void OnReachedRestroom();                             // NPC 自己碰到廁所觸發區
+        public abstract void OnReachedRestroom(Vector3 inside);   // NPC 碰到廁所觸發區；inside = 廁所裡面要走到的位置
     }
 
     /// <summary>

@@ -13,7 +13,7 @@ namespace Game.Characters
     ///
     ///   Waiting ──E──▶ Following ──太久沒被注意──▶ Distracted ──停頓一下──▶ RunningToToy ──跑到──▶ PlayingWithToy
     ///                    ▲  │                                                                        │
-    ///                    │  └──玩家到廁所──▶ EnteringRestroom ──▶ Arrived                    玩家靠近按 E
+    ///                    │  └──碰到廁所──▶ EnteringRestroom ──▶ Arrived                    玩家靠近按 E
     ///                    │                         ▲                                                 ▼
     ///                    └─────────追上玩家────────┴──────────────────────────────────────────── Returning
     /// </summary>
@@ -51,6 +51,7 @@ namespace Game.Characters
                 switch (State)
                 {
                     case ChildState.Waiting: return RescueState.Waiting;
+                    case ChildState.EnteringRestroom:   // 碰到觸發區就算成功
                     case ChildState.Arrived: return RescueState.Arrived;
                     case ChildState.Distracted:
                     case ChildState.RunningToToy:
@@ -154,9 +155,9 @@ namespace Game.Characters
                     break;
 
                 case ChildState.EnteringRestroom:
-                    Npc.SetLabel("", White);
-                    if (Npc.RestroomReached(TimeInState))
-                        Arrive();
+                    Npc.SetLabel("Thank you!", Green);
+                    if (Npc.IsInsideRestroom(TimeInState))
+                        ChangeState(ChildState.Arrived);
                     break;
 
                 case ChildState.Arrived:
@@ -166,26 +167,17 @@ namespace Game.Characters
             }
         }
 
-        public override void OnPlayerArrivedAtRestroom(Transform restroom)
+        // 碰到廁所觸發區：馬上算救援成功，接著自己走進去
+        public override void OnReachedRestroom(Vector3 inside)
         {
-            // 跑去玩的時候不會跟著進廁所，要先把他找回來
+            // 跑去玩的時候不算，要先把他找回來
             if (State != ChildState.Following && State != ChildState.Returning)
                 return;
             ChangeState(ChildState.EnteringRestroom);
-            if (!Npc.BeginEnterRestroom(restroom))
-                Arrive();
-        }
-
-        public override void OnReachedRestroom()
-        {
-            if (State == ChildState.Following || State == ChildState.Returning || State == ChildState.EnteringRestroom)
-                Arrive();
-        }
-
-        private void Arrive()
-        {
-            ChangeState(ChildState.Arrived);
+            bool canWalkIn = Npc.BeginEnterRestroom(inside);
             Npc.RaiseRescueCompleted();
+            if (!canWalkIn)
+                ChangeState(ChildState.Arrived);
         }
 
         // 有在注意：玩家在 AttentionRange 內，而且小孩在主鏡頭畫面裡
