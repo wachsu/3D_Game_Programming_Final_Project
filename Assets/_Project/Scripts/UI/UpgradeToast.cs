@@ -1,4 +1,3 @@
-// Written by Claude (AI assistant).
 using System.Collections.Generic;
 using Game.Core;
 using Game.Core.Fx;

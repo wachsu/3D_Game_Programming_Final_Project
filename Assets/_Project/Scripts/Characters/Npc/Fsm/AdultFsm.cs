@@ -1,4 +1,3 @@
-// Written by Claude (AI assistant).
 using System;
 using Game.Core;
 using UnityEngine;
