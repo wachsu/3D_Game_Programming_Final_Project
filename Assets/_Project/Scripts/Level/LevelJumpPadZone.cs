@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Game.Level
 {
-    public sealed class LevelJumpPadZone : MonoBehaviour
+    public sealed class LevelJumpPadZone : MonoBehaviour, Game.Core.Fx.IJumpFxOverride
     {
         [SerializeField] private float jumpHeight = 4f;
 
