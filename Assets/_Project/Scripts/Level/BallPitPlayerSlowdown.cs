@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace Game.Level
 {
-    public sealed class BallPitPlayerSlowdown : MonoBehaviour
+    public sealed class BallPitPlayerSlowdown : MonoBehaviour, Game.Core.Fx.IJumpFxOverride
     {
         [SerializeField, Range(0.1f, 1f)] private float _speedMultiplier = 0.4f;
 
