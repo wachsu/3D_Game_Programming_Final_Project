@@ -1,4 +1,3 @@
-// Written by Claude (AI assistant).
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
