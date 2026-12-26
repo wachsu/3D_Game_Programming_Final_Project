@@ -27,9 +27,9 @@ namespace Game.Characters.Fx
         public static AudioClip KidWow() => Cached("npc_kid_wow", () =>
             FromFile("virtual_vibes-little-kid-chuckle-383732"));
 
-        /// <summary>老人喘氣：急促的呼吸聲，可以循環播放。只取前面喘得比較明顯的一段。</summary>
+        /// <summary>老人累了：一聲嘆氣。</summary>
         public static AudioClip ElderHuff() => Cached("npc_elder_huff", () =>
-            FromFile("hasin2004-breathing-fast-247449", 0.4f, 5.9f));
+            FromFile("freesound_community-woman-sigh-101931"));
 
         /// <summary>大人讓路：「不好意思」的兩個下行短音 (嘟-嘟↓)。</summary>
         public static AudioClip AdultExcuse() => Cached("npc_adult_excuse", () =>
@@ -47,7 +47,7 @@ namespace Game.Characters.Fx
         // ---------------- 讀音檔 ----------------
 
         // 從 Resources/NpcSfx 讀音檔，取出其中一段，轉成單聲道並調到差不多的音量
-        // (下載的音檔大小聲差很多，喘氣聲原本幾乎聽不到)。
+        // (下載的音檔大小聲差很多)。
         private static float[] FromFile(string file, float start = 0f, float length = float.MaxValue)
         {
             var clip = Resources.Load<AudioClip>("NpcSfx/" + file);

@@ -14,7 +14,7 @@ namespace Game.Characters
     ///                    │   │                      ▼
     ///                    │   └──體力用完──▶ Recovering (喘完剩下的時間，至少一下下) ──喘完──┐
     ///                    └──────────────────────────────────────────────────────────────────────┘
-    ///   Following / LaggingBehind / Recovering ──玩家到廁所──▶ EnteringRestroom ──▶ Arrived
+    ///   Following / LaggingBehind / Recovering ──碰到廁所──▶ EnteringRestroom ──▶ Arrived
     /// </summary>
     public class ElderlyFsm : EscortFsm<ElderlyFsm.ElderlyState>
     {
@@ -42,7 +42,7 @@ namespace Game.Characters
 
         public override RescueState RescueState =>
             State == ElderlyState.Waiting ? RescueState.Waiting :
-            State == ElderlyState.Arrived ? RescueState.Arrived : RescueState.Following;
+            State == ElderlyState.EnteringRestroom || State == ElderlyState.Arrived ? RescueState.Arrived : RescueState.Following;
 
         public override void Begin() => ChangeState(ElderlyState.Waiting);
 
@@ -115,9 +115,9 @@ namespace Game.Characters
                     break;
 
                 case ElderlyState.EnteringRestroom:
-                    Npc.SetLabel("", White);
-                    if (Npc.RestroomReached(TimeInState))
-                        Arrive();
+                    Npc.SetLabel("Thank you, dear!", Green);
+                    if (Npc.IsInsideRestroom(TimeInState))
+                        ChangeState(ElderlyState.Arrived);
                     break;
 
                 case ElderlyState.Arrived:
@@ -134,25 +134,16 @@ namespace Game.Characters
             _stamina = Mathf.Min(_s.StaminaSeconds, _stamina + dt * _s.StaminaSeconds / Mathf.Max(0.1f, _s.RestSeconds));
         }
 
-        public override void OnPlayerArrivedAtRestroom(Transform restroom)
+        // 碰到廁所觸發區：馬上算救援成功，接著自己走進去
+        public override void OnReachedRestroom(Vector3 inside)
         {
-            if (State != ElderlyState.Following && State != ElderlyState.LaggingBehind && State != ElderlyState.Recovering)
+            if (State == ElderlyState.Waiting || State == ElderlyState.EnteringRestroom || State == ElderlyState.Arrived)
                 return;
             ChangeState(ElderlyState.EnteringRestroom);
-            if (!Npc.BeginEnterRestroom(restroom))
-                Arrive();
-        }
-
-        public override void OnReachedRestroom()
-        {
-            if (State != ElderlyState.Waiting && State != ElderlyState.Arrived)
-                Arrive();
-        }
-
-        private void Arrive()
-        {
-            ChangeState(ElderlyState.Arrived);
+            bool canWalkIn = Npc.BeginEnterRestroom(inside);
             Npc.RaiseRescueCompleted();
+            if (!canWalkIn)
+                ChangeState(ElderlyState.Arrived);
         }
     }
 }

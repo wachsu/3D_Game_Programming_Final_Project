@@ -117,8 +117,11 @@ namespace Game.Core
         public void Grant(int points)
         {
             if (points <= 0) return;
+            int before = PlayerLevel;
             Earned += points;
             Changed?.Invoke();
+            if (PlayerLevel > before)
+                GameEvents.RaiseUpgradeUnlocked($"LEVEL UP!  Lv {PlayerLevel}", "Press K to spend your skill points");
         }
 
         public int GetLevel(string id) => _levels.TryGetValue(id, out var l) ? l : 0;
@@ -134,6 +137,7 @@ namespace Game.Core
                 Spent++;
                 ApplyEffects();
                 Changed?.Invoke();
+                GameEvents.RaiseUpgradeUnlocked(s.Name, $"Lv {_levels[id]}/{s.MaxLevel}   {s.PerLevel}");
                 return true;
             }
             return false;

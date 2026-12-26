@@ -3,7 +3,6 @@ using System;
 using System.Collections.Generic;
 using Game.Characters.Pathfinding;
 using Game.Core;
-using Game.Level;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -46,10 +45,13 @@ namespace Game.Characters
         [SerializeField] private float _comeBackDistance = 4.5f;  // 玩家回到這距離內 → 繼續 (要比 tooFar 小)
 
         [Header("Restroom")]
-        [SerializeField] private float _restroomAcceptRange = 10f; // 玩家到廁所時，NPC 在這距離內才算一起到
-        [SerializeField] private float _arriveRadius = 1.2f;       // 離廁所觸發區中心多近算到了
-        [SerializeField] private float _enterTimeout = 6f;         // 走進廁所最多幾秒，卡住也算到了
-        [SerializeField] private float _hideDelay = 1.5f;          // 到了之後幾秒隱藏 (走進廁所)，<= 0 不隱藏
+        [SerializeField, Tooltip("碰到觸發區後要走到廁所裡的哪裡：從觸發區往裡面算的位移 (公尺)")]
+        private Vector3 _insideOffset = new Vector3(0f, 0f, 3.7f);
+        [SerializeField, Tooltip("走進去之前先走到門前的哪裡，把身體對準門的中間：從觸發區算的位移 (公尺)")]
+        private Vector3 _doorOffset = new Vector3(0f, 0f, -0.3f);
+        [SerializeField] private float _arriveRadius = 1.2f;       // 離廁所裡面的目標點多近算走到了
+        [SerializeField] private float _enterTimeout = 6f;         // 走進廁所最多幾秒，卡住也會消失
+        [SerializeField] private float _hideDelayInside = 0.3f;    // 走到廁所裡面之後幾秒消失，<= 0 不消失
 
         [Header("Look")]
         [SerializeField] private float _turnSpeed = 240f;         // 停下來時面向玩家的轉速 (度/秒)
@@ -67,7 +69,8 @@ namespace Game.Characters
         private float _repathTimer;
         private Vector3 _lastPlayerPosition;
         private bool _holding;               // 跟隨時：已經夠近，暫時停著
-        private Transform _restroom;         // 要走進去的廁所觸發區
+        private Vector3 _restroomDoor;       // 廁所門前，正對門中間的點
+        private Vector3 _restroomInside;     // 廁所裡面的目標點
         private string _labelText = "";
         private Color _labelColor = Color.white;
         private int _escortingLayer;         // 護送 NPC 時的 layer 編號，-1 = 沒建
@@ -152,7 +155,6 @@ namespace Game.Characters
         private void OnEnable()
         {
             _allEscortNpcs.Add(this);
-            RestroomArrivalTrigger.PlayerArrived += OnPlayerArrivedAtRestroom;
             if (_interactAction != null)
                 _interactAction.action.Enable();
         }
@@ -160,7 +162,6 @@ namespace Game.Characters
         private void OnDisable()
         {
             _allEscortNpcs.Remove(this);
-            RestroomArrivalTrigger.PlayerArrived -= OnPlayerArrivedAtRestroom;
         }
 
         // 換關時 NPC 會被刪掉：還在名單裡的話要拿掉，不然下一關名額會被舊 NPC 佔住
@@ -197,19 +198,14 @@ namespace Game.Characters
             ApplyLabel();
         }
 
-        // 和 RestroomArrivalTrigger 整合：玩家進入廁所觸發區時，跟在附近的 NPC 一起進去
-        private void OnPlayerArrivedAtRestroom(RestroomArrivalTrigger trigger)
-        {
-            if (FlatDistance(transform.position, trigger.transform.position) > _restroomAcceptRange)
-                return;   // 落後太多：玩家要等他跟上，或再進出一次廁所
-            _fsm.OnPlayerArrivedAtRestroom(trigger.transform);
-        }
-
-        // 備用：NPC 自己走進 Tag = Restroom 的觸發區也算到了
+        // NPC 走到廁所門口 (Tag = Restroom 的觸發區)：馬上算救援成功，再自己走進廁所消失
         private void OnTriggerEnter(Collider other)
         {
-            if (other.CompareTag("Restroom") || (_restroom != null && other.transform == _restroom))
-                _fsm.OnReachedRestroom();
+            if (!other.CompareTag("Restroom"))
+                return;
+            Transform door = other.transform;   // 觸發區的中心正對著門的中間
+            _restroomDoor = door.position + door.rotation * _doorOffset;
+            _fsm.OnReachedRestroom(door.position + door.rotation * _insideOffset);
         }
 
         // ================= 給 FSM 用的共用動作 =================
@@ -388,25 +384,34 @@ namespace Game.Characters
 
         // ---- 廁所 (三個 FSM 的 EnteringRestroom / Arrived 共用) ----
 
-        /// <summary>開始走進廁所；附近沒有可走的格子就回傳 false (直接算到了)。</summary>
-        internal bool BeginEnterRestroom(Transform restroom)
+        /// <summary>開始走進廁所；走不進去就回傳 false (直接消失)。</summary>
+        internal bool BeginEnterRestroom(Vector3 inside)
         {
-            _restroom = restroom;
+            _restroomInside = inside;
             ResetSpeed();
-            return WalkTo(restroom.position);
+
+            GridNode node = _grid.NearestWalkable(inside);
+            if (node == null || AStarPathfinder.FindPath(_grid, transform.position, node.WorldPosition) == null)
+                return false;
+
+            // 門只有 1 m 寬，A* 的格子中心沒有對齊門的中間，照格子走肩膀會擦到門框。
+            // 所以最後這一段不用 A*：先對準門的中間，再直直走進去
+            _follower.WalkThrough(_restroomDoor, inside);
+            return true;
         }
 
-        internal bool RestroomReached(float timeInState)
+        /// <summary>已經走到廁所裡面 (路走完了或時間到也算)。</summary>
+        internal bool IsInsideRestroom(float timeInState)
         {
-            return _restroom == null
-                || FlatDistance(transform.position, _restroom.position) <= _arriveRadius
+            return FlatDistance(transform.position, _restroomInside) <= _arriveRadius
+                || (timeInState > 0.5f && !_follower.HasPath)
                 || timeInState >= _enterTimeout;
         }
 
-        /// <summary>到了之後過一下子就隱藏 (走進廁所)。</summary>
+        /// <summary>走到廁所裡面後，過一下子就消失。</summary>
         internal void TickArrived(float timeInState)
         {
-            if (_hideDelay > 0f && timeInState >= _hideDelay)
+            if (_hideDelayInside > 0f && timeInState >= _hideDelayInside)
                 gameObject.SetActive(false);
         }
 

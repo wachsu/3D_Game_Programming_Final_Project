@@ -10,7 +10,7 @@ namespace Game.Characters
     ///
     ///   Waiting ──E──▶ Following ──被擋住──▶ Avoiding ──讓開了 / 超時──▶ Following
     ///                     │ ▲                    │
-    ///                     └─┴──玩家到廁所────────┴──▶ EnteringRestroom ──走到──▶ Arrived
+    ///                     └─┴──碰到廁所────────┴──▶ EnteringRestroom ──走到──▶ Arrived
     /// </summary>
     public class AdultFsm : EscortFsm<AdultFsm.AdultState>
     {
@@ -35,7 +35,7 @@ namespace Game.Characters
 
         public override RescueState RescueState =>
             State == AdultState.Waiting ? RescueState.Waiting :
-            State == AdultState.Arrived ? RescueState.Arrived : RescueState.Following;
+            State == AdultState.EnteringRestroom || State == AdultState.Arrived ? RescueState.Arrived : RescueState.Following;
 
         public override void Begin() => ChangeState(AdultState.Waiting);
 
@@ -56,7 +56,7 @@ namespace Game.Characters
                     Sidestep();
                     break;
                 case AdultState.EnteringRestroom:
-                    break;   // 由 OnPlayerArrivedAtRestroom 開始走
+                    break;   // 由 OnReachedRestroom 開始走
             }
         }
 
@@ -90,9 +90,9 @@ namespace Game.Characters
                     break;
 
                 case AdultState.EnteringRestroom:
-                    Npc.SetLabel("", White);
-                    if (Npc.RestroomReached(TimeInState))
-                        Arrive();
+                    Npc.SetLabel("Thanks a lot!", Green);
+                    if (Npc.IsInsideRestroom(TimeInState))
+                        ChangeState(AdultState.Arrived);
                     break;
 
                 case AdultState.Arrived:
@@ -102,25 +102,16 @@ namespace Game.Characters
             }
         }
 
-        public override void OnPlayerArrivedAtRestroom(Transform restroom)
+        // 碰到廁所觸發區：馬上算救援成功，接著自己走進去
+        public override void OnReachedRestroom(Vector3 inside)
         {
-            if (State != AdultState.Following && State != AdultState.Avoiding)
+            if (State == AdultState.Waiting || State == AdultState.EnteringRestroom || State == AdultState.Arrived)
                 return;
             ChangeState(AdultState.EnteringRestroom);
-            if (!Npc.BeginEnterRestroom(restroom))
-                Arrive();
-        }
-
-        public override void OnReachedRestroom()
-        {
-            if (State != AdultState.Waiting && State != AdultState.Arrived)
-                Arrive();
-        }
-
-        private void Arrive()
-        {
-            ChangeState(AdultState.Arrived);
+            bool canWalkIn = Npc.BeginEnterRestroom(inside);
             Npc.RaiseRescueCompleted();
+            if (!canWalkIn)
+                ChangeState(AdultState.Arrived);
         }
 
         // 被擋住：(1) 前面有會動的東西，或 (2) 有路要走卻卡住不動

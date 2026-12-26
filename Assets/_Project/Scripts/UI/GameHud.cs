@@ -30,6 +30,7 @@ namespace Game.UI
             if (GetComponent<ScoreHud>() == null) gameObject.AddComponent<ScoreHud>();
             if (GetComponent<InventoryHud>() == null) gameObject.AddComponent<InventoryHud>();
             if (GetComponent<SkillPanel>() == null) gameObject.AddComponent<SkillPanel>();
+            if (GetComponent<UpgradeToast>() == null) gameObject.AddComponent<UpgradeToast>();
         }
 
         private void OnEnable()
