@@ -8,14 +8,14 @@ namespace Game.Characters
     /// 玩家移動（mini project 4.A.2）：WASD 依攝影機方向移動、Shift 跑步、R 跳躍，
     /// 並把實際水平速度傳給 Animator 的 Speed 參數切換 Idle / Walk / Run。
     /// 實作 IPlayerMotor，供傳送門、加速地板等元件呼叫。
-    /// 有 PlayerAbilities 時，跑和跳要先解鎖 (各關技能)；沒有就都可以用。
+    /// 有 PlayerAbilities 時，跳要先解鎖，跑速會依各關技能變快；沒有就用基本值。
     /// </summary>
     [RequireComponent(typeof(CharacterController))]
     public class PlayerMotor : MonoBehaviour, IPlayerMotor
     {
         [Header("Movement")]
         [SerializeField] private float _walkSpeed = 2f;
-        [SerializeField] private float _runSpeed = 5f;
+        [SerializeField] private float _runSpeed = 4f;
         [SerializeField] private float _acceleration = 15f;   // m/s²，速度變化的快慢
         [SerializeField] private float _turnSpeed = 720f;     // 度/秒
 
@@ -49,7 +49,7 @@ namespace Game.Characters
         public float JumpHeightBonus { get; set; }
 
         // ---- 狀態讀取（給技能狀態 HUD 使用）----
-        public bool IsRunning => IsMoving && CanRun && _runAction != null && _runAction.IsPressed();
+        public bool IsRunning => IsMoving && _runAction != null && _runAction.IsPressed();
         public bool IsGrounded => _controller != null && _controller.isGrounded;
         public float SpeedMultiplier => _speedMultiplier;
         /// <summary>速度倍率剩餘秒數；沒有倍率或持續到下次呼叫時為 0 / Infinity。</summary>
@@ -109,8 +109,9 @@ namespace Game.Characters
             right.y = 0f;
             Vector3 moveDir = forward.normalized * input.y + right.normalized * input.x;
 
-            bool running = _runAction.IsPressed() && CanRun;
-            float targetSpeed = (running ? _runSpeed * (1f + RunSpeedBonus) : _walkSpeed) * _speedMultiplier;
+            bool running = _runAction.IsPressed();
+            float runSpeed = _runSpeed * AbilityRunMultiplier * (1f + RunSpeedBonus);
+            float targetSpeed = (running ? runSpeed : _walkSpeed) * _speedMultiplier;
             _horizontalVelocity = Vector3.MoveTowards(_horizontalVelocity, moveDir * targetSpeed, _acceleration * dt);
 
             if (moveDir.sqrMagnitude > 0.001f)
@@ -157,8 +158,9 @@ namespace Game.Characters
             GUI.Label(new Rect(18, 14, 350, 105), text);
         }
 
+        private float AbilityRunMultiplier => _abilities == null ? 1f : _abilities.RunSpeedMultiplier;
+
         // 技能限制只管玩家自己按鍵；彈跳床等外部呼叫 Jump(height) 不受影響
-        private bool CanRun => _abilities == null || _abilities.CanRun;
         private bool CanJump => _abilities == null || _abilities.CanJump;
 
         private void UpdateSpeedMultiplier(float dt)

@@ -74,7 +74,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Game.Characters.PlayerMotor
   _walkSpeed: 2
-  _runSpeed: 5
+  _runSpeed: 4
   _acceleration: 15
   _turnSpeed: 720
   _jumpHeight: 1
