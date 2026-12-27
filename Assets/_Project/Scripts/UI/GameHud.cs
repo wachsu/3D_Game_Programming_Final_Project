@@ -30,6 +30,7 @@ namespace Game.UI
             if (GetComponent<ScoreHud>() == null) gameObject.AddComponent<ScoreHud>();
             if (GetComponent<InventoryHud>() == null) gameObject.AddComponent<InventoryHud>();
             if (GetComponent<SkillPanel>() == null) gameObject.AddComponent<SkillPanel>();
+            if (GetComponent<UpgradeToast>() == null) gameObject.AddComponent<UpgradeToast>();
         }
 
         private void OnEnable()
@@ -95,7 +96,8 @@ namespace Game.UI
         private void RescanTargets()
         {
             var found = new List<IRescueTarget>();
-            foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
+            // 抵達的 NPC 過幾秒會 SetActive(false)，要連停用的一起找，總人數才不會跟著變少
+            foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 if (mb is IRescueTarget t) found.Add(t);
             found.Sort((a, b) => string.CompareOrdinal(a.Id, b.Id));
 

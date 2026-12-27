@@ -28,6 +28,7 @@ namespace Game.Core
         public static event Action<string, int, Vector3> TreasureCollected;
         public static event Action<int, int> ScoreChanged;
         public static event Action<LevelScoreBreakdown> LevelScoreTallied;
+        public static event Action<string, string> UpgradeUnlocked;   // title, detail (給畫面上的升級提示)
 
         public static void RaiseRescueStarted(IRescueTarget t) => RescueStarted?.Invoke(t);
         public static void RaiseRescueCompleted(IRescueTarget t) => RescueCompleted?.Invoke(t);
@@ -42,5 +43,6 @@ namespace Game.Core
         public static void RaiseTreasureCollected(string id, int points, Vector3 pos) => TreasureCollected?.Invoke(id, points, pos);
         public static void RaiseScoreChanged(int total, int delta) => ScoreChanged?.Invoke(total, delta);
         public static void RaiseLevelScoreTallied(LevelScoreBreakdown b) => LevelScoreTallied?.Invoke(b);
+        public static void RaiseUpgradeUnlocked(string title, string detail) => UpgradeUnlocked?.Invoke(title, detail);
     }
 }

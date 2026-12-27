@@ -1,4 +1,3 @@
-// Written by Claude (AI assistant).
 using UnityEngine;
 
 namespace Game.Characters

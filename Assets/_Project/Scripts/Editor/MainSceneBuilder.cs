@@ -14,13 +14,13 @@ using UnityEngine.UI;
 namespace Game.EditorTools
 {
     /// <summary>
-    /// 一鍵建立 Main.unity（玩家、攝影機、GameManager、HUD），
-    /// 補齊 Tags / Layers，並把 Main 與三個關卡 scene 加進 Build Settings。
-    /// 選單：Game/Setup Main Scene
+    /// 一鍵建立 Gameplay.unity（玩家、攝影機、GameManager、HUD），
+    /// 補齊 Tags / Layers，並把 Gameplay 與三個關卡 scene 加進 Build Settings。
+    /// 選單：Game/Setup Gameplay Scene
     /// </summary>
     public static class MainSceneBuilder
     {
-        private const string MainPath = "Assets/_Project/Scenes/Main.unity";
+        private const string GameplayPath = "Assets/_Project/Scenes/Integration/Gameplay.unity";
         private const string PlayerPrefabPath = "Assets/_Project/Prefabs/Characters/Player.prefab";
         private static readonly string[] LevelPaths =
         {
@@ -29,7 +29,7 @@ namespace Game.EditorTools
             "Assets/_Project/Scenes/Levels/Level3_Theater.unity",
         };
 
-        [MenuItem("Game/Setup Main Scene")]
+        [MenuItem("Game/Setup Gameplay Scene")]
         public static void Build()
         {
             EnsureTagsAndLayers();
@@ -41,7 +41,7 @@ namespace Game.EditorTools
                 return;
             }
 
-            Directory.CreateDirectory(Path.GetDirectoryName(MainPath));
+            Directory.CreateDirectory(Path.GetDirectoryName(GameplayPath));
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             // 攝影機（燈光放在各關卡 scene，不放 Main）
@@ -74,9 +74,9 @@ namespace Game.EditorTools
 
             GameHudBuilder.Build();
 
-            EditorSceneManager.SaveScene(scene, MainPath);
+            EditorSceneManager.SaveScene(scene, GameplayPath);
             UpdateBuildSettings();
-            Debug.Log("[MainSceneBuilder] 完成：" + MainPath + "。Build Settings 已更新。");
+            Debug.Log("[MainSceneBuilder] 完成：" + GameplayPath + "。Build Settings 已更新。");
         }
 
         // ---------- project settings ----------
@@ -118,7 +118,7 @@ namespace Game.EditorTools
         private static void UpdateBuildSettings()
         {
             var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            foreach (var path in new List<string>(LevelPaths) { MainPath })
+            foreach (var path in new List<string>(LevelPaths) { GameplayPath })
             {
                 if (!File.Exists(path)) { Debug.LogWarning("[MainSceneBuilder] 找不到 scene：" + path); continue; }
                 int idx = list.FindIndex(s => s.path == path);

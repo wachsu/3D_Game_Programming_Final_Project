@@ -83,6 +83,15 @@ namespace Game.Characters.Pathfinding
                 _markers.Show(_path);
         }
 
+        // 不找路，照順序直線走過這些點 (例如要對準門的正中間走進去)。中間有沒有障礙物由呼叫的人負責確認
+        public void WalkThrough(params Vector3[] points)
+        {
+            _path = new List<Vector3>(points);
+            _index = 0;
+            if (_markers != null)
+                _markers.Show(_path);
+        }
+
         // 讓用程式生出來的角色 (例如 4.B.2 的 AI prefab) 也能指定網格
         public AStarGrid Grid
         {

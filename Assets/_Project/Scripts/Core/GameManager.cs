@@ -10,7 +10,7 @@ namespace Game.Core
 
     /// <summary>
     /// 導演：additive 載入關卡 scene、把玩家傳到出生點、統計救援人數、計時、判斷勝敗。
-    /// Main.unity 永遠存在；關卡 scene 一次只載入一個。
+    /// Gameplay.unity 永遠存在；關卡 scene 一次只載入一個。
     /// </summary>
     public class GameManager : MonoBehaviour, IGameStatus
     {
